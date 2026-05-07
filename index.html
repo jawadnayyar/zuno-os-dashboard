@@ -689,27 +689,27 @@ body::before {
     </div>
     <div class="ops-grid">
       <div class="ops-card">
-        <div class="ops-num" data-target="1682">0</div>
+        <div class="ops-num" data-target="1682">1,682</div>
         <div class="ops-cap">Active payment corridors</div>
         <div class="ops-meta">29 pay-in × 58 payout countries</div>
       </div>
       <div class="ops-card">
-        <div class="ops-num">$<span data-target="6">0</span>B</div>
+        <div class="ops-num">$<span data-target="6">6</span>B</div>
         <div class="ops-cap">Annualized volume</div>
         <div class="ops-meta">125 countries reached</div>
       </div>
       <div class="ops-card">
-        <div class="ops-num"><span data-target="14">0</span></div>
+        <div class="ops-num"><span data-target="14">14</span></div>
         <div class="ops-cap">Crypto LPs · UAE alone</div>
         <div class="ops-meta">Circle · Tether · Wintermute · B2C2 · Ripple · Zodia · OpenFX · GCEX · ARP · BackedFi · Definity · BlockFills · Scrypt</div>
       </div>
       <div class="ops-card">
-        <div class="ops-num"><span data-target="50">0</span>+</div>
+        <div class="ops-num"><span data-target="50">50</span>+</div>
         <div class="ops-cap">Banking partners integrated</div>
         <div class="ops-meta">12 in UAE · HBL+Al Falah PK · BSI/Mandiri/BRI ID · Ziraat/Vakif TR</div>
       </div>
       <div class="ops-card">
-        <div class="ops-num"><span data-target="5">0</span></div>
+        <div class="ops-num"><span data-target="5">5</span></div>
         <div class="ops-cap">Live VASP licenses</div>
         <div class="ops-meta">VARA · CBB · OJK · LFSA · BVI entity. PVARA · CMB · AFSA · OMA · MY in flight.</div>
       </div>
@@ -839,9 +839,9 @@ body::before {
         <div class="bridge-tag-top">TRADFI</div>
         <div class="bridge-tag-bot">DEFI</div>
         <div class="bridge-mid-label">
-          <div class="bml-num">$0</div>
+          <div class="bml-num">~$0</div>
           <div class="bml-cap">EM physical RWA on chain today</div>
-          <div class="bml-sub">The empty middle</div>
+          <div class="bml-sub">Of $24B tokenized RWA, &lt;1% is EM physical infrastructure. The empty middle.</div>
         </div>
       </div>
 
@@ -1634,7 +1634,7 @@ body::before {
         <div class="cs-desc">Plume, Tokeny, Ondo, Centrifuge — each holds one dimension (crypto LPs). The rest is open whitespace.</div>
       </div>
       <div class="cs-col cs-col-emph">
-        <div class="cs-num">0</div>
+        <div class="cs-num">0 / 11</div>
         <div class="cs-cap">Players with Sharia compliance</div>
         <div class="cs-desc">Across the entire group. In our geography this is a moat, not a feature. PK · ID · MY · GCC retail demand it.</div>
       </div>
@@ -4689,15 +4689,9 @@ function setupScenarioToggle() {
 }
 
 /* ---------- COUNTER ANIMATIONS ---------- */
-function animateCounter(el, target, duration = 1400) {
-  const isPct = String(target).includes('%');
-  const isPlus = String(target).includes('+');
-  const isDollar = String(target).includes('$');
-  const isM = String(target).toUpperCase().includes('M') && !String(target).includes('MIN');
-  const isB = String(target).toUpperCase().includes('B') && !String(target).toLowerCase().includes('bn');
+function animateCounter(el, target, duration = 1400, finalDisplay = null) {
   const cleanTarget = parseFloat(String(target).replace(/[^0-9.]/g, ''));
-  if (isNaN(cleanTarget)) { el.textContent = target; return; }
-
+  if (isNaN(cleanTarget)) { return; }
   const start = 0;
   const startTime = performance.now();
   function step(now) {
@@ -4713,13 +4707,9 @@ function animateCounter(el, target, duration = 1400) {
     } else {
       formatted = value.toFixed(1);
     }
-    let prefix = '', suffix = '';
-    if (isDollar) prefix = '$';
-    if (isPct) suffix = '%';
-    if (isPlus && progress === 1) suffix += '+';
-    el.textContent = prefix + formatted + suffix;
+    el.textContent = formatted;
     if (progress < 1) requestAnimationFrame(step);
-    else el.textContent = target; // ensure final display matches original formatting
+    else el.textContent = finalDisplay !== null ? finalDisplay : target;
   }
   requestAnimationFrame(step);
 }
@@ -4732,9 +4722,12 @@ function setupOpsCardAnimations() {
     entries.forEach(entry => {
       if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
         entry.target.classList.add('animated', 'in-view');
-        const numEl = entry.target.querySelector('.ops-num');
+        // Find any element with data-target inside (could be .ops-num itself or a nested span)
+        const numEl = entry.target.querySelector('[data-target]');
         if (numEl && numEl.dataset.target) {
-          animateCounter(numEl, numEl.dataset.target);
+          // Save the original (real) value, animate from 0 to it
+          const realVal = numEl.textContent;
+          animateCounter(numEl, numEl.dataset.target, 1400, realVal);
         }
       }
     });
