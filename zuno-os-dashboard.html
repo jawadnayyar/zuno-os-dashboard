@@ -1,0 +1,4858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZUNO OS — The Bridge Layer for Regulated Tokenization</title>
+<meta name="description" content="The institutional operating system for tokenized real-world assets in emerging markets. Built on the Fasset bridge — TradFi licenses + DeFi rails." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Onest:wght@300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================
+   DESIGN TOKENS
+   ============================================ */
+:root {
+  --bg-0: #07080A;
+  --bg-1: #0C0E11;
+  --bg-2: #131519;
+  --bg-3: #1A1D22;
+  --bg-elev: #1E2127;
+
+  --bd-faint: #15181D;
+  --bd-soft: #1F232A;
+  --bd-mid: #2A2E36;
+  --bd-strong: #383D47;
+
+  --tx-1: #F2F1EC;
+  --tx-2: #B5B6B0;
+  --tx-3: #6E6F6A;
+  --tx-4: #4A4B47;
+
+  --ac: #D4FF3C;
+  --ac-dim: rgba(212, 255, 60, 0.12);
+  --ac-glow: rgba(212, 255, 60, 0.35);
+  --ac-2: #FFB84D;
+  --ac-2-dim: rgba(255, 184, 77, 0.14);
+  --neg: #FF5C5C;
+  --neg-dim: rgba(255, 92, 92, 0.14);
+  --info: #5CC2FF;
+  --info-dim: rgba(92, 194, 255, 0.14);
+
+  --display: 'Bricolage Grotesque', 'Inter Tight', sans-serif;
+  --body: 'Onest', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+
+  --max-w: 1480px;
+  --gutter: 28px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg-0);
+  color: var(--tx-1);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--ac); color: #000; }
+a { color: inherit; text-decoration: none; }
+button { background: none; border: none; color: inherit; cursor: pointer; font-family: inherit; }
+img, svg { display: block; max-width: 100%; }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 1000;
+  mix-blend-mode: overlay;
+}
+
+.wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  position: relative;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(7, 8, 10, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--bd-faint);
+}
+.topbar-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 14px var(--gutter);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 32px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--ac);
+  position: relative;
+  background: var(--bg-1);
+}
+.brand-mark::after {
+  content: ''; position: absolute;
+  inset: 3px; background: var(--ac);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 50%, 50% 100%, 0 100%);
+}
+.brand sub {
+  font-size: 9px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ac);
+  background: var(--ac-dim);
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+  margin-left: 4px;
+  text-transform: uppercase;
+}
+.nav {
+  display: flex; gap: 4px; justify-self: start;
+  font-family: var(--mono);
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--tx-3);
+}
+.nav a {
+  padding: 8px 14px; border-radius: 4px;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav a:hover { color: var(--tx-1); background: var(--bg-2); }
+.nav a span.idx { color: var(--tx-4); font-size: 9px; }
+.topbar-right {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+}
+.live-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px;
+  background: var(--bg-2); border: 1px solid var(--bd-soft);
+  border-radius: 4px; color: var(--tx-2); text-transform: uppercase;
+}
+.live-pill::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--ac); border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--ac-dim);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--ac-glow); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+.btn-pill {
+  padding: 8px 16px; border-radius: 4px;
+  background: var(--ac); color: #000;
+  font-weight: 600; font-family: var(--mono);
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  display: flex; align-items: center; gap: 6px;
+  transition: transform 0.2s;
+}
+.btn-pill:hover { transform: translateY(-1px); }
+
+/* MARQUEE */
+.marquee {
+  position: relative; height: 36px; overflow: hidden;
+  background: var(--ac); color: #000;
+  border-block: 1px solid #B5DC32;
+}
+.marquee::before, .marquee::after {
+  content: ''; position: absolute; top: 0; bottom: 0;
+  width: 80px; z-index: 2; pointer-events: none;
+}
+.marquee::before { left: 0; background: linear-gradient(90deg, var(--ac) 0%, transparent 100%); }
+.marquee::after { right: 0; background: linear-gradient(270deg, var(--ac) 0%, transparent 100%); }
+.marquee-track {
+  display: flex; align-items: center; height: 100%; width: max-content;
+  animation: scroll 60s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+.marquee-track > span {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 0 28px; white-space: nowrap;
+  display: flex; align-items: center; gap: 28px;
+}
+.marquee-track > span::after {
+  content: ''; width: 4px; height: 4px;
+  background: #000; transform: rotate(45deg);
+}
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.stripe-ticker {
+  background: repeating-linear-gradient(135deg,
+    var(--ac) 0 14px, #000 14px 16px, var(--ac) 16px 30px);
+  height: 4px;
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  padding: 60px 0 80px;
+  border-bottom: 1px solid var(--bd-faint);
+  background:
+    radial-gradient(ellipse 60% 80% at 75% 30%, rgba(212, 255, 60, 0.05), transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(212, 255, 60, 0.03), transparent 60%);
+}
+.hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 50px; align-items: end; }
+.hero-meta {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--tx-3); margin-bottom: 28px;
+}
+.hero-meta .seq { color: var(--ac); }
+.hero-meta .div { color: var(--tx-4); }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--tx-2); padding: 6px 12px;
+  border: 1px solid var(--bd-soft); border-radius: 3px;
+  margin-bottom: 30px; background: var(--bg-1);
+}
+.hero-eyebrow::before {
+  content: ''; width: 5px; height: 5px;
+  background: var(--ac); border-radius: 50%;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(56px, 9vw, 144px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: var(--tx-1);
+  margin-bottom: 38px;
+}
+.hero h1 .selected {
+  display: inline-block; position: relative;
+  background: var(--ac); color: #000;
+  padding: 0 16px 4px; margin-right: 6px;
+  font-style: italic; font-weight: 600;
+}
+.hero h1 .selected::before, .hero h1 .selected::after {
+  content: ''; position: absolute;
+  width: 14px; height: 14px;
+  border: 1.5px solid var(--ac); background: var(--bg-0);
+}
+.hero h1 .selected::before { top: -7px; left: -7px; }
+.hero h1 .selected::after { bottom: -7px; right: -7px; }
+.hero h1 .quiet { color: var(--tx-3); font-weight: 300; }
+.hero p.lead {
+  font-size: 18px; line-height: 1.55;
+  color: var(--tx-2); max-width: 560px;
+  margin-bottom: 36px;
+}
+.hero p.lead strong { color: var(--tx-1); font-weight: 600; }
+.hero-cta-row { display: flex; gap: 14px; align-items: center; margin-bottom: 30px; }
+.cta-primary {
+  background: var(--ac); color: #000;
+  padding: 14px 22px;
+  font-family: var(--mono); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: inline-flex; align-items: center; gap: 10px;
+  border-radius: 3px; transition: all 0.2s;
+}
+.cta-primary:hover { background: #E5FF50; transform: translateY(-1px); }
+.cta-primary svg { width: 14px; height: 14px; }
+.cta-ghost {
+  padding: 14px 22px;
+  font-family: var(--mono); font-weight: 500; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--tx-1); border: 1px solid var(--bd-mid);
+  border-radius: 3px; background: var(--bg-1);
+  transition: all 0.2s;
+}
+.cta-ghost:hover { border-color: var(--ac); color: var(--ac); }
+.trust-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 30px; padding-top: 26px;
+  border-top: 1px solid var(--bd-faint);
+}
+.trust-stack { display: flex; }
+.trust-stack > div {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--bg-0); margin-left: -8px;
+  background-size: cover; background-position: center;
+}
+.trust-stack > div:first-child { margin-left: 0; }
+.trust-stack > div:nth-child(1) { background: linear-gradient(135deg, #4A6FFF, #2B4499); }
+.trust-stack > div:nth-child(2) { background: linear-gradient(135deg, #FFB84D, #C77F1F); }
+.trust-stack > div:nth-child(3) { background: linear-gradient(135deg, #5CC2FF, #2A7FB5); }
+.trust-stack > div:nth-child(4) {
+  background: linear-gradient(135deg, #D4FF3C, #8FB821);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: #000; font-family: var(--mono);
+}
+.trust-text { font-size: 12px; color: var(--tx-3); line-height: 1.4; }
+.trust-text strong { color: var(--tx-1); font-weight: 600; }
+
+.hero-right {
+  position: relative; height: 540px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.orbit-frame {
+  position: relative; flex: 1;
+  border: 1px solid var(--bd-soft);
+  background: radial-gradient(circle at 50% 50%, var(--bg-1), var(--bg-0));
+  border-radius: var(--radius-md); overflow: hidden;
+  margin-bottom: 18px;
+}
+.orbit-frame .corner {
+  position: absolute; width: 14px; height: 14px;
+  border: 1.5px solid var(--ac);
+}
+.orbit-frame .corner.tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.orbit-frame .corner.tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+.orbit-frame .corner.bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+.orbit-frame .corner.br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+.orbit-frame .label {
+  position: absolute; top: 14px; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--tx-3);
+}
+.orbit-frame .coords {
+  position: absolute; bottom: 14px; right: 14px;
+  font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.1em; color: var(--tx-4);
+}
+.orbit-canvas {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.orbit-core {
+  width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--ac) 0%, #8FB821 50%, #4A5F11 100%);
+  position: relative; box-shadow: 0 0 60px var(--ac-glow); z-index: 5;
+}
+.orbit-core::after {
+  content: 'FASSET'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-size: 12px; font-weight: 700;
+  color: #000; letter-spacing: 0.04em;
+}
+.orbit-core::before {
+  content: ''; position: absolute; inset: -10px;
+  border: 1px dashed rgba(212, 255, 60, 0.3); border-radius: 50%;
+}
+.orbit-ring {
+  position: absolute; border: 1px solid rgba(212, 255, 60, 0.08);
+  border-radius: 50%; pointer-events: none;
+}
+.orbit-ring.r1 { width: 220px; height: 220px; }
+.orbit-ring.r2 { width: 340px; height: 340px; }
+.orbit-ring.r3 { width: 460px; height: 460px; }
+.orbit-node {
+  position: absolute;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-2); border: 1px solid var(--bd-mid);
+  padding: 6px 10px 6px 8px; border-radius: 100px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em;
+  color: var(--tx-1); white-space: nowrap; z-index: 4;
+  backdrop-filter: blur(6px);
+  transition: all 0.3s;
+}
+.orbit-node:hover {
+  border-color: var(--ac);
+  transform: translate(var(--tx, 0), var(--ty, 0)) scale(1.06); z-index: 10;
+}
+.orbit-node .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+.orbit-node .dot.amber { background: var(--ac-2); }
+.orbit-node .dot.info { background: var(--info); }
+.orbit-node .lbl { font-weight: 500; }
+.orbit-node .ccy { color: var(--tx-3); font-size: 9px; }
+.orbit-pulse {
+  position: absolute; width: 8px; height: 8px;
+  background: var(--ac); border-radius: 50%;
+  box-shadow: 0 0 0 0 var(--ac-glow);
+  animation: orbit-pulse 2s infinite; z-index: 3;
+}
+@keyframes orbit-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(212, 255, 60, 0.6); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hero-stat {
+  border: 1px solid var(--bd-soft);
+  background: var(--bg-1);
+  padding: 14px 16px; border-radius: var(--radius-md);
+  position: relative; overflow: hidden;
+}
+.hero-stat::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 32px; height: 1px; background: var(--ac);
+}
+.hero-stat .v {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.02em; color: var(--tx-1); line-height: 1;
+}
+.hero-stat .v small { font-size: 14px; color: var(--tx-3); font-weight: 400; margin-left: 4px; }
+.hero-stat .l {
+  font-family: var(--mono); font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--tx-3); margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+  .hero-right { height: 460px; }
+}
+@media (max-width: 700px) {
+  .topbar-inner { grid-template-columns: 1fr auto; }
+  .nav { display: none; }
+  .hero { padding: 40px 0 50px; }
+  .orbit-ring.r3 { display: none; }
+  .hero-meta { font-size: 10px; }
+}
+
+/* ============================================
+   SECTION SHELL
+   ============================================ */
+.section { padding: 90px 0; position: relative; border-bottom: 1px solid var(--bd-faint); }
+.section-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 40px;
+  margin-bottom: 60px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--bd-faint);
+}
+.sec-num {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--ac); letter-spacing: 0.08em;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.sec-num strong { font-size: 36px; font-weight: 600; color: var(--ac); font-family: var(--display); letter-spacing: -0.02em; }
+.sec-num .tot { color: var(--tx-4); }
+.sec-title {
+  font-family: var(--display);
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--tx-1);
+}
+.sec-title em { color: var(--ac); font-style: normal; font-weight: 600; }
+.sec-aside {
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--tx-3);
+  text-align: right;
+  max-width: 280px;
+  line-height: 1.5;
+}
+.sec-aside strong { color: var(--tx-1); display: block; margin-bottom: 4px; }
+@media (max-width: 800px) {
+  .section-head { grid-template-columns: 1fr; gap: 16px; }
+  .sec-aside { text-align: left; max-width: none; }
+}
+
+.kicker {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--tx-3); letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.kicker::before {
+  content: ''; width: 18px; height: 1px; background: var(--ac);
+}
+
+/* COMMON SUBPRIMITIVES */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px;
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  border-radius: 3px; line-height: 1.4;
+}
+.tag.live { background: var(--ac-dim); color: var(--ac); }
+.tag.progress { background: var(--ac-2-dim); color: var(--ac-2); }
+.tag.pipeline { background: rgba(110, 111, 106, 0.14); color: var(--tx-2); }
+.tag.blocked { background: var(--neg-dim); color: var(--neg); }
+.tag.info { background: var(--info-dim); color: var(--info); }
+.tag .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+</style>
+</head>
+<body>
+
+<!-- ========== TOP BAR ========== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#" class="brand">
+      <span class="brand-mark"></span>
+      <span>ZUNO OS</span>
+      <sub>v1.0</sub>
+    </a>
+    <nav class="nav">
+      <a href="#thesis"><span class="idx">01</span>Thesis</a>
+      <a href="#map"><span class="idx">02</span>The Map</a>
+      <a href="#competition"><span class="idx">03</span>Field</a>
+      <a href="#wedge"><span class="idx">04</span>Wedge</a>
+      <a href="#economics"><span class="idx">05</span>Economics</a>
+      <a href="#roadmap"><span class="idx">06</span>Roadmap</a>
+    </nav>
+    <div class="topbar-right">
+      <span class="live-pill">Internal Brief · Pre-Whitepaper</span>
+      <a class="btn-pill" href="#thesis">Read Brief
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ========== TICKER ========== -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>1,682 active corridors</span>
+    <span>$6B annualized volume</span>
+    <span>19+ jurisdictions live</span>
+    <span>14 LP relationships in UAE alone</span>
+    <span>$24B RWA on chain · ~80% wrong assets</span>
+    <span>$1.5T EM infra gap per year</span>
+    <span>The bridge is already built</span>
+    <span>1,682 active corridors</span>
+    <span>$6B annualized volume</span>
+    <span>19+ jurisdictions live</span>
+    <span>14 LP relationships in UAE alone</span>
+    <span>$24B RWA on chain · ~80% wrong assets</span>
+    <span>$1.5T EM infra gap per year</span>
+    <span>The bridge is already built</span>
+  </div>
+</div>
+<div class="stripe-ticker"></div>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+
+      <div class="hero-left">
+        <div class="hero-meta">
+          <span class="seq">01</span>
+          <span class="div">//</span>
+          <span>09</span>
+          <span class="div">·</span>
+          <span>The Bridge Thesis</span>
+        </div>
+
+        <div class="hero-eyebrow">
+          <span>Internal · Pre-whitepaper · May 2026</span>
+        </div>
+
+        <h1>
+          The bridge<br>
+          <span class="selected">already</span><br>
+          <span class="quiet">exists.</span>
+        </h1>
+
+        <p class="lead">
+          Every named competitor in regulated tokenization is stuck on one side of the market.
+          <strong>Fasset is the only firm operating both — TradFi licenses, banking corridors, crypto desk relationships, and a live L2 — under one roof.</strong>
+          ZUNO OS is the institutional layer built on that position.
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="cta-primary" href="#thesis">
+            Read the brief
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a class="cta-ghost" href="#map">
+            Explore the map
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          </a>
+        </div>
+
+        <div class="trust-row">
+          <div class="trust-stack">
+            <div></div><div></div><div></div><div>+9</div>
+          </div>
+          <div class="trust-text">
+            <strong>Sourced from operational data</strong> — Map v2 (Apr 2026),<br>
+            Strategy Memo & Bridge Thesis Research (May 2026).
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="orbit-frame">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div class="label">// Operational Orbit · Live</div>
+          <div class="coords">24.46°N · 54.37°E</div>
+
+          <div class="orbit-canvas">
+            <div class="orbit-ring r1"></div>
+            <div class="orbit-ring r2"></div>
+            <div class="orbit-ring r3"></div>
+            <div class="orbit-core"></div>
+
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: -160px; --ty: -50px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot"></span><span class="lbl">VARA</span><span class="ccy">UAE</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: 105px; --ty: -75px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot"></span><span class="lbl">CBB</span><span class="ccy">BHR</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: 110px; --ty: 60px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot"></span><span class="lbl">OJK</span><span class="ccy">IDN</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: -120px; --ty: 70px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot amber"></span><span class="lbl">PVARA</span><span class="ccy">PAK</span>
+            </div>
+
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: -210px; --ty: 110px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot info"></span><span class="lbl">Circle</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: 200px; --ty: 130px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot info"></span><span class="lbl">Wintermute</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: -200px; --ty: -130px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot info"></span><span class="lbl">Tether</span>
+            </div>
+            <div class="orbit-node" style="top: 50%; left: 50%; --tx: 195px; --ty: -130px; transform: translate(var(--tx), var(--ty));">
+              <span class="dot info"></span><span class="lbl">B2C2</span>
+            </div>
+
+            <div class="orbit-pulse" style="top: 38%; left: 30%;"></div>
+            <div class="orbit-pulse" style="top: 62%; left: 68%; animation-delay: 0.5s;"></div>
+            <div class="orbit-pulse" style="top: 30%; left: 62%; animation-delay: 1s;"></div>
+            <div class="orbit-pulse" style="top: 68%; left: 32%; animation-delay: 1.5s;"></div>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="v">19<small>+</small></div>
+            <div class="l">Jurisdictions live</div>
+          </div>
+          <div class="hero-stat">
+            <div class="v">$6B<small>/yr</small></div>
+            <div class="l">Volume routed</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== LIVE OPS STRIP ========== -->
+<section class="ops-strip">
+  <div class="wrap">
+    <div class="ops-head">
+      <div class="kicker">// Live operational footprint · Apr 2026</div>
+      <div class="ops-aside">
+        <span class="tag live"><span class="dot"></span>Operational data — Map v2</span>
+      </div>
+    </div>
+    <div class="ops-grid">
+      <div class="ops-card">
+        <div class="ops-num" data-target="1682">0</div>
+        <div class="ops-cap">Active payment corridors</div>
+        <div class="ops-meta">29 pay-in × 58 payout countries</div>
+      </div>
+      <div class="ops-card">
+        <div class="ops-num">$<span data-target="6">0</span>B</div>
+        <div class="ops-cap">Annualized volume</div>
+        <div class="ops-meta">125 countries reached</div>
+      </div>
+      <div class="ops-card">
+        <div class="ops-num"><span data-target="14">0</span></div>
+        <div class="ops-cap">Crypto LPs · UAE alone</div>
+        <div class="ops-meta">Circle · Tether · Wintermute · B2C2 · Ripple · Zodia · OpenFX · GCEX · ARP · BackedFi · Definity · BlockFills · Scrypt</div>
+      </div>
+      <div class="ops-card">
+        <div class="ops-num"><span data-target="50">0</span>+</div>
+        <div class="ops-cap">Banking partners integrated</div>
+        <div class="ops-meta">12 in UAE · HBL+Al Falah PK · BSI/Mandiri/BRI ID · Ziraat/Vakif TR</div>
+      </div>
+      <div class="ops-card">
+        <div class="ops-num"><span data-target="5">0</span></div>
+        <div class="ops-cap">Live VASP licenses</div>
+        <div class="ops-meta">VARA · CBB · OJK · LFSA · BVI entity. PVARA · CMB · AFSA · OMA · MY in flight.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ops-strip {
+  padding: 60px 0;
+  background: linear-gradient(180deg, var(--bg-0), var(--bg-1));
+  border-bottom: 1px solid var(--bd-faint);
+}
+.ops-head {
+  display: flex; justify-content: space-between; align-items: end;
+  margin-bottom: 30px;
+}
+.ops-aside { display: flex; gap: 8px; }
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--bd-faint);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.ops-card {
+  background: var(--bg-1);
+  padding: 24px 24px 26px;
+  position: relative;
+  transition: background 0.3s;
+}
+.ops-card:hover { background: var(--bg-2); }
+.ops-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; height: 1px;
+  width: 0; background: var(--ac);
+  transition: width 0.6s ease 0.2s;
+}
+.ops-card.in-view::before { width: 100%; }
+.ops-num {
+  font-family: var(--display);
+  font-size: 48px; font-weight: 600;
+  letter-spacing: -0.03em; line-height: 1;
+  color: var(--tx-1);
+  margin-bottom: 12px;
+}
+.ops-cap {
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ac); margin-bottom: 8px;
+}
+.ops-meta {
+  font-size: 12px; line-height: 1.4;
+  color: var(--tx-3);
+}
+@media (max-width: 1100px) {
+  .ops-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .ops-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ========== SECTION: THE BRIDGE THESIS ========== -->
+<section class="section" id="thesis">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="sec-num">
+        <strong>02</strong>
+        <span>/ <span class="tot">09</span></span>
+      </div>
+      <h2 class="sec-title">Stuck on one side. <em>The empty middle.</em></h2>
+      <div class="sec-aside">
+        <strong>Why this thesis is now</strong>
+        Centrifuge's CSO predicts 2026 brings a wave of M&A — TradFi acquiring DeFi-native rails to solve the gap.
+      </div>
+    </div>
+
+    <div class="bridge">
+      <div class="bridge-side bridge-left">
+        <div class="bridge-side-head">
+          <span class="kicker"><span style="background: var(--info);"></span>TradFi-stuck</span>
+          <h3>Capital. No rails.</h3>
+        </div>
+        <ul class="bridge-list">
+          <li>
+            <div class="bl-name">BlackRock <span>BUIDL</span></div>
+            <div class="bl-desc">$2B AUM in tokenized Treasuries. Multi-chain. Sold to existing accredited buyers.</div>
+          </li>
+          <li>
+            <div class="bl-name">Franklin Templeton <span>BENJI</span></div>
+            <div class="bl-desc">~$700M in tokenized MMFs. First mover, April 2021. Same buyer pool.</div>
+          </li>
+          <li>
+            <div class="bl-name">JPM <span>Kinexys</span></div>
+            <div class="bl-desc">Wholesale only. Closed network. No retail. No EM.</div>
+          </li>
+          <li>
+            <div class="bl-name">Fidelity <span>FDIT</span></div>
+            <div class="bl-desc">$250M tokenized Treasury. US institutional. Same wedge as BUIDL.</div>
+          </li>
+          <li>
+            <div class="bl-name">Citi <span>Token Services</span></div>
+            <div class="bl-desc">Tier-1 corporate cash mgmt. No outside ecosystem.</div>
+          </li>
+        </ul>
+        <div class="bridge-blocker">
+          <span>×</span> No EM presence · no crypto-native distribution
+        </div>
+      </div>
+
+      <div class="bridge-center">
+        <div class="bridge-spine">
+          <div class="spine-line"></div>
+          <div class="spine-orb">
+            <div class="spine-orb-core">
+              <span class="spine-label">Z</span>
+            </div>
+            <div class="spine-orb-ring r1"></div>
+            <div class="spine-orb-ring r2"></div>
+          </div>
+          <div class="spine-line"></div>
+        </div>
+        <div class="bridge-tag-top">TRADFI</div>
+        <div class="bridge-tag-bot">DEFI</div>
+        <div class="bridge-mid-label">
+          <div class="bml-num">$0</div>
+          <div class="bml-cap">EM physical RWA on chain today</div>
+          <div class="bml-sub">The empty middle</div>
+        </div>
+      </div>
+
+      <div class="bridge-side bridge-right">
+        <div class="bridge-side-head">
+          <span class="kicker"><span style="background: var(--ac-2);"></span>DeFi-stuck</span>
+          <h3>Rails. No capital.</h3>
+        </div>
+        <ul class="bridge-list">
+          <li>
+            <div class="bl-name">Plume <span>L1</span></div>
+            <div class="bl-desc">$150M at mainnet launch. $30M total raise. EVM-RWA-native, no banking, no licenses outside US.</div>
+          </li>
+          <li>
+            <div class="bl-name">Securitize <span>Issuance</span></div>
+            <div class="bl-desc">SEC transfer agent. Issuance partner only. Their job ends where ours begins.</div>
+          </li>
+          <li>
+            <div class="bl-name">Tokeny <span>T-REX</span></div>
+            <div class="bl-desc">Issuance toolkit. No EM distribution. Tooling, not flow.</div>
+          </li>
+          <li>
+            <div class="bl-name">Ondo <span>Chain</span></div>
+            <div class="bl-desc">$500M+ OUSG. Now own chain. Still chasing accredited US/EU.</div>
+          </li>
+          <li>
+            <div class="bl-name">Centrifuge / Polymesh / Provenance</div>
+            <div class="bl-desc">Specialist rails. Subscale 4+ years in. Centrifuge's own CSO calls them M&A targets in 2026.</div>
+          </li>
+        </ul>
+        <div class="bridge-blocker">
+          <span>×</span> No EM banking · no captive distribution
+        </div>
+      </div>
+    </div>
+
+    <div class="thesis-summary">
+      <div class="ts-card">
+        <div class="ts-icon">⊕</div>
+        <h4>The position is operational, not aspirational</h4>
+        <p>VASP licenses in 5 jurisdictions live. 1,682 corridors. 14 LP relationships in UAE alone. Own L2 in production with $1B ORO target and 50+ tokenized US equities live. <strong>None of this needs to be built.</strong></p>
+      </div>
+      <div class="ts-card">
+        <div class="ts-icon">↯</div>
+        <h4>The wedge is unbuildable for either side</h4>
+        <p>Banking corridors take 3–5 years per jurisdiction. EM regulatory licenses are politically gated. Crypto LP relationships at the desk level take 12–18 months. The combination cannot be quickly assembled — only patiently earned.</p>
+      </div>
+      <div class="ts-card">
+        <div class="ts-icon">⌖</div>
+        <h4>The asset gap is the prize</h4>
+        <p>$24B of RWA on chain. ~80% is financial paper sold to the same accredited buyers who already access it off-chain. <strong>EM physical assets — towers, distributed power, water, logistics — are essentially absent.</strong> The $1.5T/yr EM infra gap is the unaddressed market.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+/* BRIDGE */
+.bridge {
+  display: grid;
+  grid-template-columns: 1fr 280px 1fr;
+  gap: 24px;
+  margin-bottom: 50px;
+  align-items: stretch;
+}
+.bridge-side {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 30px 28px;
+  position: relative;
+}
+.bridge-side-head { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--bd-faint); }
+.bridge-side-head .kicker { color: var(--tx-3); }
+.bridge-side-head .kicker span:not(.idx) {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; background: var(--info);
+}
+.bridge-side h3 {
+  font-family: var(--display);
+  font-size: 26px; font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-top: 12px;
+  color: var(--tx-1);
+}
+.bridge-list {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 18px;
+  margin-bottom: 24px;
+}
+.bridge-list li { padding-left: 16px; border-left: 1px solid var(--bd-soft); position: relative; }
+.bridge-list li::before {
+  content: ''; position: absolute;
+  left: -3px; top: 7px;
+  width: 5px; height: 5px;
+  background: var(--tx-3); border-radius: 50%;
+}
+.bl-name {
+  font-family: var(--display);
+  font-size: 16px; font-weight: 600;
+  color: var(--tx-1); margin-bottom: 4px;
+}
+.bl-name span {
+  font-family: var(--mono); font-size: 10px;
+  font-weight: 500; color: var(--tx-3);
+  background: var(--bg-2); padding: 2px 6px;
+  border-radius: 3px; margin-left: 6px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.bl-desc {
+  font-size: 13px; line-height: 1.5;
+  color: var(--tx-2);
+}
+.bridge-blocker {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.04em; color: var(--neg);
+  background: var(--neg-dim);
+  padding: 10px 14px;
+  border-radius: 4px;
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid rgba(255, 92, 92, 0.2);
+}
+.bridge-blocker span {
+  font-size: 16px; font-weight: 700;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 92, 92, 0.2);
+  border-radius: 50%;
+}
+
+.bridge-center {
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 30px 0;
+}
+.bridge-spine {
+  display: flex; flex-direction: column;
+  align-items: center; height: 100%;
+}
+.spine-line {
+  flex: 1; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--bd-mid), var(--ac), var(--bd-mid), transparent);
+  position: relative;
+}
+.spine-orb {
+  position: relative;
+  width: 100px; height: 100px;
+  display: flex; align-items: center; justify-content: center;
+}
+.spine-orb-core {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--ac), #8FB821);
+  box-shadow: 0 0 50px var(--ac-glow);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 3;
+}
+.spine-label {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 700;
+  color: #000;
+  letter-spacing: -0.04em;
+}
+.spine-orb-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 255, 60, 0.2);
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+.spine-orb-ring.r1 { width: 100px; height: 100px; }
+.spine-orb-ring.r2 { width: 140px; height: 140px; animation-delay: 0.5s; }
+@keyframes ring-pulse {
+  0%, 100% { opacity: 0.2; transform: scale(0.95); }
+  50% { opacity: 0.5; transform: scale(1.05); }
+}
+.bridge-tag-top, .bridge-tag-bot {
+  position: absolute;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.15em; color: var(--tx-3);
+  background: var(--bg-1); padding: 4px 10px;
+  border: 1px solid var(--bd-soft);
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+.bridge-tag-top { top: 30px; }
+.bridge-tag-bot { bottom: 30px; }
+.bridge-mid-label {
+  position: absolute;
+  background: var(--bg-1);
+  border: 1px solid var(--bd-mid);
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  text-align: center;
+  left: 50%; top: 50%;
+  transform: translate(-50%, calc(-50% + 100px));
+  width: max-content;
+  max-width: 220px;
+}
+.bml-num {
+  font-family: var(--display);
+  font-size: 32px; font-weight: 600;
+  color: var(--ac); line-height: 1;
+  letter-spacing: -0.02em;
+}
+.bml-cap {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--tx-2); margin-top: 6px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+.bml-sub {
+  font-size: 11px; color: var(--tx-3);
+  margin-top: 6px; font-style: italic;
+}
+
+.thesis-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.ts-card {
+  padding: 28px 26px;
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  transition: all 0.3s;
+}
+.ts-card:hover { border-color: var(--bd-mid); transform: translateY(-2px); }
+.ts-icon {
+  font-family: var(--mono); font-size: 24px;
+  width: 44px; height: 44px;
+  background: var(--ac-dim);
+  color: var(--ac);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  margin-bottom: 18px;
+}
+.ts-card h4 {
+  font-family: var(--display);
+  font-size: 18px; font-weight: 600;
+  color: var(--tx-1);
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.ts-card p {
+  font-size: 13.5px; line-height: 1.55;
+  color: var(--tx-2);
+}
+.ts-card p strong { color: var(--tx-1); }
+</style>
+
+<!-- ========== SECTION: THE MAP ========== -->
+<section class="section section-map" id="map">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num">
+        <strong>03</strong>
+        <span>/ <span class="tot">09</span></span>
+      </div>
+      <h2 class="sec-title">The Map. <em>1,682 corridors live.</em></h2>
+      <div class="sec-aside">
+        <strong>The bridge, evidenced</strong>
+        Three-layer architecture: Fasset-owned (license + bank), due.network (no-entity rails), local P2P. Stablecoins as universal middle leg.
+      </div>
+    </div>
+
+    <div class="map-container">
+      <!-- Map header / filters -->
+      <div class="map-toolbar">
+        <div class="map-tab-group" id="mapTabs">
+          <button class="map-tab active" data-filter="all">
+            <span class="dot live"></span> All corridors <span class="ct">68</span>
+          </button>
+          <button class="map-tab" data-filter="fasset">
+            <span class="dot live"></span> Fasset-owned <span class="ct">12</span>
+          </button>
+          <button class="map-tab" data-filter="duenet">
+            <span class="dot info"></span> due.network <span class="ct">28</span>
+          </button>
+          <button class="map-tab" data-filter="hybrid">
+            <span class="dot amber"></span> Hybrid <span class="ct">24</span>
+          </button>
+          <button class="map-tab" data-filter="pipeline">
+            <span class="dot pipe"></span> Pipeline <span class="ct">4</span>
+          </button>
+        </div>
+        <div class="map-coords">
+          <span class="map-c-label">// CURSOR</span>
+          <span id="mapCursorCoords">— · —</span>
+        </div>
+      </div>
+
+      <!-- The map proper -->
+      <div class="map-stage">
+        <svg id="worldMap" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <!-- Subtle grid -->
+          <defs>
+            <pattern id="mapGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            </pattern>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D4FF3C" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#D4FF3C" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#D4FF3C" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="lineGradInfo" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5CC2FF" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#5CC2FF" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#5CC2FF" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="lineGradAmber" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFB84D" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#FFB84D" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#FFB84D" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#D4FF3C" stop-opacity="0.6"/>
+              <stop offset="50%" stop-color="#D4FF3C" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#D4FF3C" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <rect width="1000" height="500" fill="url(#mapGrid)"/>
+
+          <!-- Continents (simplified) -->
+          <g id="continents" fill="rgba(70, 73, 80, 0.18)" stroke="rgba(110, 115, 124, 0.25)" stroke-width="0.4">
+            <!-- These are placeholder paths; will be filled by JS with simplified continent outlines -->
+          </g>
+
+          <!-- Corridor arcs go here -->
+          <g id="corridors"></g>
+
+          <!-- Country nodes go here -->
+          <g id="nodes"></g>
+        </svg>
+
+        <!-- Hover tooltip -->
+        <div class="map-tooltip" id="mapTooltip"></div>
+
+        <!-- Legend -->
+        <div class="map-legend">
+          <div class="legend-item"><span class="dot live"></span> Live · Fasset-owned</div>
+          <div class="legend-item"><span class="dot info"></span> due.network</div>
+          <div class="legend-item"><span class="dot amber"></span> In progress</div>
+          <div class="legend-item"><span class="dot pipe"></span> Pipeline</div>
+          <div class="legend-item legend-hub"><span class="hub-mark"></span> Hub</div>
+        </div>
+
+        <!-- Stats overlay -->
+        <div class="map-overlay-stats">
+          <div class="mos-row">
+            <span class="mos-label">PAY-IN COUNTRIES</span>
+            <span class="mos-val">29</span>
+          </div>
+          <div class="mos-row">
+            <span class="mos-label">PAYOUT COUNTRIES</span>
+            <span class="mos-val">58</span>
+          </div>
+          <div class="mos-row">
+            <span class="mos-label">UAE HUB REACH</span>
+            <span class="mos-val">62 dest.</span>
+          </div>
+          <div class="mos-row mos-emph">
+            <span class="mos-label">POSSIBLE CORRIDORS</span>
+            <span class="mos-val">1,682</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map detail strip -->
+      <div class="map-detail-strip">
+        <div class="mds-card">
+          <div class="mds-flag">🇵🇰</div>
+          <div class="mds-body">
+            <div class="mds-name">Pakistan <span class="tag progress"><span class="dot"></span>Asymmetric</span></div>
+            <div class="mds-desc">Pay-in via HBL + Al Falah + local P2P. Payout via due.network ($1.50, instant). Aggregated routing across rails.</div>
+          </div>
+        </div>
+        <div class="mds-card">
+          <div class="mds-flag">🇦🇪</div>
+          <div class="mds-body">
+            <div class="mds-name">UAE — the hub <span class="tag live"><span class="dot"></span>62 reach</span></div>
+            <div class="mds-desc">VARA license. 12 banks live. 14 LPs. SEPA, RAAST, AANI, USDC/USDT/EURC stablecoin middle leg.</div>
+          </div>
+        </div>
+        <div class="mds-card">
+          <div class="mds-flag">🇮🇩</div>
+          <div class="mds-body">
+            <div class="mds-name">Indonesia <span class="tag live"><span class="dot"></span>OJK</span></div>
+            <div class="mds-desc">BSI · Mandiri · BRI live (incl. CMA). Xendit PSP integration. Authority transferred from Bappebti to OJK Jan 2025.</div>
+          </div>
+        </div>
+        <div class="mds-card">
+          <div class="mds-flag">🇧🇷</div>
+          <div class="mds-body">
+            <div class="mds-name">Brazil <span class="tag info"><span class="dot"></span>due.network</span></div>
+            <div class="mds-desc">PIX rail, instant, 0.30%. No Fasset entity needed. The middle layer providing geographic reach without licensing burden.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.section-map { background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 30%, var(--bg-0)); }
+
+.map-container {
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-1);
+}
+
+.map-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--bd-faint);
+  background: var(--bg-2);
+}
+.map-tab-group { display: flex; gap: 4px; flex-wrap: wrap; }
+.map-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tx-3);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.map-tab:hover { color: var(--tx-1); background: var(--bg-3); }
+.map-tab.active { color: var(--tx-1); background: var(--bg-3); border-color: var(--bd-mid); }
+.map-tab .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+}
+.map-tab .dot.live { background: var(--ac); box-shadow: 0 0 6px var(--ac-glow); }
+.map-tab .dot.info { background: var(--info); }
+.map-tab .dot.amber { background: var(--ac-2); }
+.map-tab .dot.pipe { background: var(--tx-3); }
+.map-tab .ct {
+  font-size: 10px; color: var(--tx-4);
+  background: var(--bg-1); padding: 2px 5px; border-radius: 3px;
+}
+.map-coords {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--tx-3); display: flex; gap: 8px;
+}
+.map-coords .map-c-label { color: var(--ac); }
+
+.map-stage {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 50%, rgba(212, 255, 60, 0.04), transparent 70%),
+    var(--bg-1);
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+}
+#worldMap {
+  width: 100%; height: 100%;
+  display: block;
+}
+.country-node {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.country-node circle.outer {
+  fill: var(--bg-0);
+  stroke: var(--ac);
+  stroke-width: 1.2;
+}
+.country-node circle.inner { fill: var(--ac); }
+.country-node.duenet circle.outer { stroke: var(--info); }
+.country-node.duenet circle.inner { fill: var(--info); }
+.country-node.amber circle.outer { stroke: var(--ac-2); }
+.country-node.amber circle.inner { fill: var(--ac-2); }
+.country-node.pipe circle.outer { stroke: var(--tx-3); }
+.country-node.pipe circle.inner { fill: var(--tx-3); }
+.country-node.hub circle.outer { stroke-width: 2; r: 7; }
+.country-node text {
+  font-family: var(--mono);
+  font-size: 8px;
+  fill: var(--tx-2);
+  text-anchor: middle;
+  pointer-events: none;
+  letter-spacing: 0.04em;
+}
+.country-node:hover circle.outer { r: 8; stroke-width: 2; }
+.country-node:hover text { fill: var(--ac); }
+
+.corridor-arc {
+  fill: none;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: arc-draw 4s linear infinite;
+  pointer-events: none;
+}
+.corridor-arc.live { stroke: url(#lineGrad); stroke-width: 1.2; }
+.corridor-arc.info { stroke: url(#lineGradInfo); stroke-width: 1.2; }
+.corridor-arc.amber { stroke: url(#lineGradAmber); stroke-width: 1.2; }
+.corridor-arc.pipeline { stroke: rgba(110, 115, 124, 0.4); stroke-width: 0.8; stroke-dasharray: 4 4; animation: none; stroke-dashoffset: 0; }
+@keyframes arc-draw {
+  0% { stroke-dashoffset: 1000; }
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1000; }
+}
+
+.map-tooltip {
+  position: absolute;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-mid);
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 10;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  min-width: 200px;
+  max-width: 280px;
+}
+.map-tooltip .tt-name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.map-tooltip .tt-row {
+  display: flex; justify-content: space-between;
+  padding: 3px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--tx-3);
+}
+.map-tooltip .tt-row strong { color: var(--tx-1); font-weight: 500; }
+.map-tooltip hr {
+  border: 0; border-top: 1px solid var(--bd-faint);
+  margin: 8px 0;
+}
+
+.map-legend {
+  position: absolute;
+  bottom: 16px; left: 16px;
+  background: rgba(12, 14, 17, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--bd-soft);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex; gap: 18px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx-2);
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-item .dot { width: 7px; height: 7px; border-radius: 50%; }
+.legend-item .dot.live { background: var(--ac); }
+.legend-item .dot.info { background: var(--info); }
+.legend-item .dot.amber { background: var(--ac-2); }
+.legend-item .dot.pipe { background: var(--tx-3); }
+.legend-item .hub-mark {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid var(--ac);
+  position: relative;
+}
+.legend-item .hub-mark::after {
+  content: ''; position: absolute; inset: 2px;
+  background: var(--ac); border-radius: 50%;
+}
+
+.map-overlay-stats {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: rgba(12, 14, 17, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--bd-soft);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  min-width: 200px;
+}
+.mos-row {
+  display: flex; justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 4px 0;
+}
+.mos-label { color: var(--tx-3); text-transform: uppercase; }
+.mos-val { color: var(--tx-1); font-weight: 600; }
+.mos-emph {
+  border-top: 1px solid var(--bd-soft);
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.mos-emph .mos-val { color: var(--ac); font-size: 14px; font-family: var(--display); }
+
+.map-detail-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--bd-soft);
+}
+.mds-card {
+  display: flex; gap: 12px;
+  padding: 18px 20px;
+  border-right: 1px solid var(--bd-faint);
+}
+.mds-card:last-child { border-right: none; }
+.mds-flag { font-size: 26px; line-height: 1; }
+.mds-name {
+  font-family: var(--display);
+  font-weight: 600; font-size: 14px;
+  color: var(--tx-1); margin-bottom: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.mds-desc {
+  font-size: 12px; line-height: 1.45;
+  color: var(--tx-2);
+}
+@media (max-width: 1100px) {
+  .map-detail-strip { grid-template-columns: 1fr 1fr; }
+  .mds-card:nth-child(2n) { border-right: none; }
+  .mds-card { border-bottom: 1px solid var(--bd-faint); }
+  .map-overlay-stats { font-size: 9px; padding: 10px; min-width: 0; }
+  .mos-row { font-size: 9px; }
+}
+@media (max-width: 600px) {
+  .map-detail-strip { grid-template-columns: 1fr; }
+  .map-legend { font-size: 8px; gap: 10px; padding: 8px; }
+  .map-overlay-stats { display: none; }
+}
+</style>
+
+<!-- ========== SECTION: COMPETITIVE GRID ========== -->
+<section class="section" id="competition">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>04</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">No competitor has more than three. <em>We have five.</em></h2>
+      <div class="sec-aside">
+        <strong>Comparative position grid</strong>
+        Eleven players. Seven dimensions. Scoring is binary: present in production, or absent.
+      </div>
+    </div>
+
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th class="player-col"></th>
+            <th>EM Licenses</th>
+            <th>Local Banking</th>
+            <th>Crypto LPs</th>
+            <th>EM Retail Distribution</th>
+            <th>EM Physical RWA</th>
+            <th>Anchor Enterprise</th>
+            <th>Sharia Compliance</th>
+            <th class="score-col">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-us">
+            <td class="player-col">
+              <div class="player-name">FASSET <span class="tag live"><span class="dot"></span>Us</span></div>
+              <div class="player-sub">Banking + DeFi rails</div>
+            </td>
+            <td class="cell-yes"></td>
+            <td class="cell-yes"></td>
+            <td class="cell-yes"></td>
+            <td class="cell-yes"></td>
+            <td class="cell-no"></td>
+            <td class="cell-no"></td>
+            <td class="cell-yes"></td>
+            <td class="score-col"><div class="score-pill score-5">5/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">BlackRock</div>
+              <div class="player-sub">BUIDL · $2B AUM</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Franklin Templeton</div>
+              <div class="player-sub">BENJI · ~$700M</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">JPM Kinexys</div>
+              <div class="player-sub">JPMD · MONY</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-yes"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">3/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Plume</div>
+              <div class="player-sub">RWA L1 · $150M</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Securitize</div>
+              <div class="player-sub">Issuance · BUIDL partner</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">2/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Tokeny</div>
+              <div class="player-sub">T-REX · ERC-3643</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Ondo</div>
+              <div class="player-sub">OUSG · Ondo Chain</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Centrifuge</div>
+              <div class="player-sub">Private credit</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">1/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Polymesh</div>
+              <div class="player-sub">Security tokens L1</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">0/7</div></td>
+          </tr>
+          <tr>
+            <td class="player-col">
+              <div class="player-name">Provenance / Figure</div>
+              <div class="player-sub">US home equity</div>
+            </td>
+            <td class="cell-no"></td><td class="cell-yes"></td><td class="cell-no"></td>
+            <td class="cell-no"></td><td class="cell-no"></td><td class="cell-yes"></td><td class="cell-no"></td>
+            <td class="score-col"><div class="score-pill">2/7</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="comp-summary">
+      <div class="cs-col">
+        <div class="cs-num">5/7</div>
+        <div class="cs-cap">Fasset's score</div>
+        <div class="cs-desc">Highest in the field. The two missing — EM physical RWA on chain, and anchor enterprise distribution — are exactly what Zuno OS adds.</div>
+      </div>
+      <div class="cs-col">
+        <div class="cs-num">3/7</div>
+        <div class="cs-cap">Closest competitor (JPM)</div>
+        <div class="cs-desc">JPM has banking and an anchor enterprise (itself), but no EM presence and no retail. Wholesale-only, closed network.</div>
+      </div>
+      <div class="cs-col">
+        <div class="cs-num">1/7</div>
+        <div class="cs-cap">Median DeFi-stuck score</div>
+        <div class="cs-desc">Plume, Tokeny, Ondo, Centrifuge — each holds one dimension (crypto LPs). The rest is open whitespace.</div>
+      </div>
+      <div class="cs-col cs-col-emph">
+        <div class="cs-num">0</div>
+        <div class="cs-cap">Players with Sharia compliance</div>
+        <div class="cs-desc">Across the entire group. In our geography this is a moat, not a feature. PK · ID · MY · GCC retail demand it.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.comp-table-wrap {
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-1);
+  margin-bottom: 50px;
+  overflow-x: auto;
+}
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11px;
+  min-width: 1000px;
+}
+.comp-table thead th {
+  padding: 16px 12px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--bd-soft);
+  font-weight: 500;
+  font-size: 10px;
+}
+.comp-table thead th.player-col {
+  text-align: left; padding-left: 24px; min-width: 240px;
+}
+.comp-table thead th.score-col {
+  border-left: 1px solid var(--bd-soft);
+  background: var(--bg-3);
+  color: var(--ac);
+}
+.comp-table tbody tr {
+  border-bottom: 1px solid var(--bd-faint);
+  transition: background 0.2s;
+}
+.comp-table tbody tr:last-child { border-bottom: none; }
+.comp-table tbody tr:hover { background: var(--bg-2); }
+.comp-table tbody tr.row-us {
+  background: rgba(212, 255, 60, 0.04);
+  border-bottom: 1px solid var(--ac-dim);
+  border-top: 1px solid var(--ac-dim);
+}
+.comp-table tbody tr.row-us:hover { background: rgba(212, 255, 60, 0.07); }
+.comp-table td {
+  padding: 18px 12px;
+  text-align: center;
+  vertical-align: middle;
+}
+.comp-table td.player-col {
+  text-align: left; padding-left: 24px;
+}
+.player-name {
+  font-family: var(--display);
+  font-size: 14px; font-weight: 600;
+  color: var(--tx-1); margin-bottom: 4px;
+  letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+}
+.player-sub {
+  font-size: 10px; color: var(--tx-3);
+  letter-spacing: 0.04em;
+}
+.cell-yes::before {
+  content: '';
+  display: inline-block;
+  width: 14px; height: 14px;
+  background: var(--ac);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(212, 255, 60, 0.4);
+  vertical-align: middle;
+}
+.cell-no::before {
+  content: '';
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 1px solid var(--bd-mid);
+  border-radius: 50%;
+  background: transparent;
+  vertical-align: middle;
+}
+.comp-table td.score-col {
+  border-left: 1px solid var(--bd-soft);
+  background: var(--bg-2);
+}
+.score-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--bg-3);
+  border: 1px solid var(--bd-mid);
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--tx-2);
+}
+.score-pill.score-5 {
+  background: var(--ac-dim);
+  border-color: var(--ac);
+  color: var(--ac);
+  box-shadow: 0 0 12px var(--ac-dim);
+}
+
+.comp-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.cs-col {
+  padding: 26px 24px;
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  border-top: 2px solid var(--ac);
+}
+.cs-col-emph {
+  background: linear-gradient(180deg, rgba(212, 255, 60, 0.06), var(--bg-1));
+  border-top-color: var(--ac);
+}
+.cs-num {
+  font-family: var(--display);
+  font-size: 56px; font-weight: 600;
+  letter-spacing: -0.03em; line-height: 1;
+  color: var(--ac); margin-bottom: 10px;
+}
+.cs-col-emph .cs-num { color: var(--ac); }
+.cs-cap {
+  font-family: var(--mono); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tx-1); margin-bottom: 12px;
+}
+.cs-desc {
+  font-size: 13px; line-height: 1.55;
+  color: var(--tx-2);
+}
+@media (max-width: 1100px) {
+  .comp-summary { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .comp-summary { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ========== SECTION: THE WEDGE — EM PHYSICAL RWAs ========== -->
+<section class="section section-wedge" id="wedge">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>05</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">The asset gap. <em>Pointed at the wrong assets.</em></h2>
+      <div class="sec-aside">
+        <strong>$24B on chain · ~80% wrong</strong>
+        Treasuries and MMFs sold to existing accredited buyers. EM physical RWAs are essentially absent — and the prize.
+      </div>
+    </div>
+
+    <!-- Asset gap chart -->
+    <div class="gap-block">
+      <div class="gap-chart">
+        <div class="gap-chart-head">
+          <div class="kicker">// What's tokenized today</div>
+          <div class="gap-total">
+            <span>$<strong>24</strong>B</span>
+            <small>Total tokenized RWA · early 2026</small>
+          </div>
+        </div>
+        <div class="gap-bars">
+          <div class="gap-bar" style="--w: 100%; --c: var(--info);">
+            <div class="gb-label">Tokenized US Treasuries</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val">~$5B+</div>
+          </div>
+          <div class="gap-bar" style="--w: 70%; --c: var(--info);">
+            <div class="gb-label">Private credit</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val">~$10B+</div>
+          </div>
+          <div class="gap-bar" style="--w: 18%; --c: var(--info);">
+            <div class="gb-label">Tokenized commodities (gold)</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val">~$2B</div>
+          </div>
+          <div class="gap-bar" style="--w: 9%; --c: var(--info);">
+            <div class="gb-label">Tokenized stocks &amp; equities</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val">~$1B</div>
+          </div>
+          <div class="gap-bar" style="--w: 4%; --c: var(--info);">
+            <div class="gb-label">Tokenized real estate (DM)</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val">~$0.5B</div>
+          </div>
+          <div class="gap-bar gap-bar-empty" style="--w: 0.5%; --c: var(--ac);">
+            <div class="gb-label gb-label-emph">EM physical infrastructure</div>
+            <div class="gb-fill"></div>
+            <div class="gb-val gb-val-emph">≈ $0 — the gap</div>
+          </div>
+        </div>
+        <div class="gap-meta">
+          ≈ 80% of tokenized RWA is financial paper sold to the same accredited US/EU buyer pool that already accesses these instruments off-chain.
+        </div>
+      </div>
+
+      <div class="gap-tam">
+        <div class="kicker">// What's available to address</div>
+        <h3 class="gap-tam-h">The TAM that nobody is building for</h3>
+        <div class="gap-tam-list">
+          <div class="gtl">
+            <div class="gtl-num">$1.5T</div>
+            <div class="gtl-cap">EM infrastructure financing gap · per year</div>
+            <div class="gtl-sub">World Bank · UNCTAD · ADB</div>
+          </div>
+          <div class="gtl">
+            <div class="gtl-num">$2.5T</div>
+            <div class="gtl-cap">Including SDG-aligned sectors</div>
+            <div class="gtl-sub">UNCTAD World Investment Report</div>
+          </div>
+          <div class="gtl">
+            <div class="gtl-num">$2T</div>
+            <div class="gtl-cap">Annual mobile money flow · +15% YoY</div>
+            <div class="gtl-sub">GSMA State of Industry 2026</div>
+          </div>
+          <div class="gtl">
+            <div class="gtl-num">1.2B</div>
+            <div class="gtl-cap">Mobile money accounts · SSA &amp; MENA</div>
+            <div class="gtl-sub">347M monthly active</div>
+          </div>
+        </div>
+        <div class="gap-tam-foot">
+          Closing 1% of the EM infra gap as tokenized retail-distributed structures = <strong>$15B/yr of new origination flow.</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asset class deep dive cards -->
+    <div class="asset-classes">
+      <div class="kicker" style="margin-bottom: 22px;">// Asset classes ZUNO is positioned to tokenize</div>
+
+      <div class="ac-grid">
+        <article class="ac-card">
+          <div class="ac-icon">⌗</div>
+          <div class="ac-head">
+            <h4>Telco Towers</h4>
+            <span class="tag live"><span class="dot"></span>Anchor pilot</span>
+          </div>
+          <p class="ac-desc">Stable lease cash flows · $200B+ global stock. VEON holds tens of thousands across PK, BD, KZ, UA, UZ, KG. Pilot: 1,000 Jazz towers SPV.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">12k+</span><span class="acs-l">Jazz portfolio · est.</span></div>
+            <div><span class="acs-v">$120M</span><span class="acs-l">Pilot SPV value</span></div>
+          </div>
+        </article>
+
+        <article class="ac-card">
+          <div class="ac-icon">⏍</div>
+          <div class="ac-head">
+            <h4>EM Real Estate</h4>
+            <span class="tag progress"><span class="dot"></span>Track 2</span>
+          </div>
+          <p class="ac-desc">High-value, illiquid, fractional unlock at $10–50 minimum tickets. Local SPV, local custodian, local valuation — exactly the entities Fasset already has.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">$10–50</span><span class="acs-l">Minimum ticket</span></div>
+            <div><span class="acs-v">5+</span><span class="acs-l">Jurisdictions ready</span></div>
+          </div>
+        </article>
+
+        <article class="ac-card">
+          <div class="ac-icon">⊞</div>
+          <div class="ac-head">
+            <h4>Spectrum Rights</h4>
+            <span class="tag pipeline"><span class="dot"></span>Bleeding-edge</span>
+          </div>
+          <p class="ac-desc">Among the largest unencumbered assets on telco balance sheets. First-mover available — no precedent issuance exists anywhere. Bespoke regulatory structuring required.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">First</span><span class="acs-l">Globally</span></div>
+            <div><span class="acs-v">18–24mo</span><span class="acs-l">Time to first deal</span></div>
+          </div>
+        </article>
+
+        <article class="ac-card">
+          <div class="ac-icon">⌬</div>
+          <div class="ac-head">
+            <h4>Mobile Money &amp; Float</h4>
+            <span class="tag progress"><span class="dot"></span>Track 1</span>
+          </div>
+          <p class="ac-desc">Massive volumes. No current Web3 representation. Airtime float is itself yield-generating. Tokenize the yield share, or wrap as an institutional MMF instrument.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">$2T/yr</span><span class="acs-l">Mobile money flow</span></div>
+            <div><span class="acs-v">347M</span><span class="acs-l">Active accounts SSA</span></div>
+          </div>
+        </article>
+
+        <article class="ac-card">
+          <div class="ac-icon">◬</div>
+          <div class="ac-head">
+            <h4>Distributed Power / IPP</h4>
+            <span class="tag pipeline"><span class="dot"></span>Track 3</span>
+          </div>
+          <p class="ac-desc">Solar, wind, mini-grid project finance. UNCTAD-aligned. Attracts ESG-flagged capital. Off-take cash flow oracle. Closest competitor: Plume's solar pilot in Brazil.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">ESG</span><span class="acs-l">Capital pool</span></div>
+            <div><span class="acs-v">SDG 7</span><span class="acs-l">UN-aligned</span></div>
+          </div>
+        </article>
+
+        <article class="ac-card">
+          <div class="ac-icon">⊟</div>
+          <div class="ac-head">
+            <h4>Logistics &amp; Trade Receivables</h4>
+            <span class="tag pipeline"><span class="dot"></span>Track 3</span>
+          </div>
+          <p class="ac-desc">Short-duration, high-frequency, strong on-chain fit. Pakistan-GCC corridor flow alone is significant. Pairs with Centrifuge V3 for structured rail.</p>
+          <div class="ac-stats">
+            <div><span class="acs-v">90d</span><span class="acs-l">Avg duration</span></div>
+            <div><span class="acs-v">8–14%</span><span class="acs-l">Yield range</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.section-wedge {
+  background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 30%);
+}
+.gap-block {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 30px;
+  margin-bottom: 70px;
+}
+.gap-chart, .gap-tam {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 30px;
+}
+.gap-chart-head {
+  display: flex; justify-content: space-between; align-items: end;
+  margin-bottom: 26px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--bd-faint);
+}
+.gap-chart-head .kicker { margin: 0; }
+.gap-total { text-align: right; font-family: var(--mono); }
+.gap-total span {
+  font-family: var(--display);
+  font-size: 38px; font-weight: 600;
+  color: var(--tx-1); letter-spacing: -0.02em;
+}
+.gap-total span strong { color: var(--ac); }
+.gap-total small {
+  display: block;
+  font-size: 10px; color: var(--tx-3);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-top: 4px;
+}
+.gap-bars { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.gap-bar {
+  display: grid;
+  grid-template-columns: 200px 1fr 110px;
+  gap: 14px; align-items: center;
+  font-family: var(--mono);
+}
+.gb-label {
+  font-size: 12px; color: var(--tx-2);
+  letter-spacing: 0.02em;
+}
+.gb-label-emph {
+  color: var(--ac);
+  font-weight: 600;
+}
+.gb-fill {
+  height: 6px;
+  background: var(--bg-3);
+  border-radius: 3px;
+  position: relative; overflow: hidden;
+}
+.gb-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--w);
+  background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 70%, transparent));
+  border-radius: 3px;
+  transition: width 1.5s ease;
+}
+.gap-bar-empty .gb-fill::after {
+  background: repeating-linear-gradient(90deg,
+    var(--ac) 0 4px, transparent 4px 8px);
+  width: 100%;
+  opacity: 0.5;
+}
+.gb-val {
+  font-size: 11px;
+  color: var(--tx-2);
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+.gb-val-emph { color: var(--ac); font-weight: 600; }
+.gap-meta {
+  font-size: 12.5px;
+  color: var(--tx-3);
+  line-height: 1.5;
+  padding-top: 18px;
+  border-top: 1px solid var(--bd-faint);
+  font-style: italic;
+}
+
+.gap-tam-h {
+  font-family: var(--display);
+  font-size: 22px; font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 8px 0 24px;
+  color: var(--tx-1);
+}
+.gap-tam-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--bd-faint);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.gtl {
+  background: var(--bg-2);
+  padding: 18px 18px;
+}
+.gtl-num {
+  font-family: var(--display);
+  font-size: 32px; font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ac); line-height: 1;
+}
+.gtl-cap {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tx-1); margin: 8px 0 4px;
+}
+.gtl-sub {
+  font-size: 10.5px; color: var(--tx-3);
+  letter-spacing: 0.02em;
+}
+.gap-tam-foot {
+  font-size: 13px; line-height: 1.5;
+  color: var(--tx-2);
+  padding: 14px 16px;
+  background: var(--ac-dim);
+  border-radius: 6px;
+  border: 1px solid rgba(212, 255, 60, 0.2);
+}
+.gap-tam-foot strong { color: var(--ac); }
+
+.asset-classes { }
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.ac-card {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 26px 24px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.ac-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--ac);
+  transition: width 0.5s ease;
+}
+.ac-card:hover {
+  border-color: var(--bd-mid);
+  transform: translateY(-3px);
+}
+.ac-card:hover::before { width: 100%; }
+.ac-icon {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 700;
+  color: var(--ac);
+  margin-bottom: 16px;
+  line-height: 1;
+}
+.ac-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+.ac-card h4 {
+  font-family: var(--display);
+  font-size: 20px; font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+}
+.ac-desc {
+  font-size: 13px; line-height: 1.55;
+  color: var(--tx-2); margin-bottom: 20px;
+}
+.ac-stats {
+  display: flex; gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bd-faint);
+}
+.ac-stats > div {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.acs-v {
+  font-family: var(--display);
+  font-size: 16px; font-weight: 600;
+  color: var(--tx-1); letter-spacing: -0.01em;
+}
+.acs-l {
+  font-family: var(--mono); font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tx-3);
+}
+@media (max-width: 1100px) {
+  .gap-block { grid-template-columns: 1fr; }
+  .ac-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .ac-grid { grid-template-columns: 1fr; }
+  .gap-bar { grid-template-columns: 130px 1fr 90px; gap: 8px; }
+  .gb-label { font-size: 11px; }
+}
+</style>
+
+<!-- ========== SECTION: ARCHITECTURE / TWO-TRACK ========== -->
+<section class="section" id="architecture">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>06</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">Two tracks. <em>Same SDK surface.</em></h2>
+      <div class="sec-aside">
+        <strong>Build vs leverage is a false binary</strong>
+        Ship on existing chains in 6 months. Migrate to sovereign chain at M18 only when volume justifies sequencer economics.
+      </div>
+    </div>
+
+    <div class="track-block">
+
+      <div class="track-card track-a">
+        <div class="track-head">
+          <div class="track-tag"><span class="dot"></span>TRACK A</div>
+          <h3>Zuno Light · M0–M6</h3>
+          <p class="track-sub">Ship on Own L2 + Polygon. VEON Pakistan pilot live in 5–6 months.</p>
+        </div>
+        <ul class="track-list">
+          <li><span class="tl-mark">⌃</span> Polygon PoS / Avalanche subnet (or Own L2 leverage)</li>
+          <li><span class="tl-mark">⌃</span> Custodial wallet · Fireblocks white-label</li>
+          <li><span class="tl-mark">⌃</span> VSC v0 fiat-backed stablecoin</li>
+          <li><span class="tl-mark">⌃</span> One bespoke asset class · Jazz Tower Revenue Notes</li>
+          <li><span class="tl-mark">⌃</span> Identity Rail v0 · Sumsub-backed SBT credentials</li>
+          <li><span class="tl-mark">⌃</span> Payments: JazzCash + RAAST connectors</li>
+          <li><span class="tl-mark">⌃</span> Compliance Rail v0 · rule-based off-chain screening</li>
+        </ul>
+        <div class="track-foot">
+          <span class="tf-cap">Goal</span>
+          <strong>VEON Pakistan pilot live · $10M TVL by M9</strong>
+        </div>
+      </div>
+
+      <div class="track-spine">
+        <div class="ts-pillar"></div>
+        <div class="ts-gate">
+          <div class="ts-gate-num">M18</div>
+          <div class="ts-gate-cap">Decision gate</div>
+          <div class="ts-gate-list">
+            <div>‣ $1B+ annualized flow?</div>
+            <div>‣ 4+ partners signed &amp; live?</div>
+            <div>‣ Chain-partner economics on offer?</div>
+          </div>
+          <div class="ts-gate-flag">If yes to all — migrate</div>
+        </div>
+        <div class="ts-pillar"></div>
+      </div>
+
+      <div class="track-card track-b">
+        <div class="track-head">
+          <div class="track-tag"><span class="dot amber"></span>TRACK B</div>
+          <h3>Sovereign Zuno · M18–M36+</h3>
+          <p class="track-sub">Avalanche L1 / Polygon CDK / Cosmos SDK. Migration tested in Track A — customers don't notice.</p>
+        </div>
+        <ul class="track-list">
+          <li><span class="tl-mark">⌅</span> Native ERC-3643 + ERC-7943 enforced at protocol</li>
+          <li><span class="tl-mark">⌅</span> Decentralized validator set: Fasset · telcos · pro stakers</li>
+          <li><span class="tl-mark">⌅</span> VSC v1 · native settlement</li>
+          <li><span class="tl-mark">⌅</span> Full SDK suite (10+ rails)</li>
+          <li><span class="tl-mark">⌅</span> ZK or TEE confidential transactions for institutions</li>
+          <li><span class="tl-mark">⌅</span> Cross-chain bridges to Ethereum, Solana</li>
+          <li><span class="tl-mark">⌅</span> Account abstraction · telco-paymaster gas sponsorship</li>
+        </ul>
+        <div class="track-foot">
+          <span class="tf-cap">Goal</span>
+          <strong>$ZUNO token launch · 4–5 telcos live · $250M+ TVL</strong>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Build / Buy / Rent matrix -->
+    <div class="bbr-block">
+      <div class="kicker" style="margin-bottom: 22px;">// Build · Buy · Rent — the calls that matter</div>
+      <div class="bbr-grid">
+        <div class="bbr-col bbr-build">
+          <div class="bbr-head">
+            <div class="bbr-icon">▣</div>
+            <h4>Build</h4>
+            <div class="bbr-cap">Core moat. Don't outsource.</div>
+          </div>
+          <ul>
+            <li>Tokenization workflow engine <span class="bbr-tag">Core IP</span></li>
+            <li>Compliance rules engine <span class="bbr-tag">Jurisdictional moat</span></li>
+            <li>VSC stablecoin + reserves <span class="bbr-tag">Float economics</span></li>
+            <li>Telco super-app SDK <span class="bbr-tag">UX wedge</span></li>
+            <li>Tokenization Investment Bank <span class="bbr-tag">Hardest piece</span></li>
+            <li>Governance &amp; reporting tools <span class="bbr-tag">Regulator-facing</span></li>
+          </ul>
+        </div>
+
+        <div class="bbr-col bbr-rent">
+          <div class="bbr-head">
+            <div class="bbr-icon">⬢</div>
+            <h4>Rent</h4>
+            <div class="bbr-cap">Commoditized. Not the moat.</div>
+          </div>
+          <ul>
+            <li>KYC / Verification <span class="bbr-tag">Sumsub · Onfido</span></li>
+            <li>Custody (initially) <span class="bbr-tag">Fireblocks · Copper</span></li>
+            <li>Oracles · primary <span class="bbr-tag">Chainlink · Pyth</span></li>
+            <li>Screening data <span class="bbr-tag">Chainalysis · Elliptic</span></li>
+            <li>Block explorer <span class="bbr-tag">Blockscout fork</span></li>
+            <li>Analytics <span class="bbr-tag">Dune · Nansen</span></li>
+            <li>DA layer (early) <span class="bbr-tag">Celestia · EigenDA</span></li>
+          </ul>
+        </div>
+
+        <div class="bbr-col bbr-partner">
+          <div class="bbr-head">
+            <div class="bbr-icon">⬡</div>
+            <h4>Partner</h4>
+            <div class="bbr-cap">Don't fight specialists.</div>
+          </div>
+          <ul>
+            <li>Lending markets <span class="bbr-tag">Maple · Centrifuge V3</span></li>
+            <li>Payment rails <span class="bbr-tag">RAAST · AANI · QRIS · SEPA</span></li>
+            <li>Stablecoin tech rails <span class="bbr-tag">Bridge · M0 · Brale</span></li>
+            <li>Crypto-native trading <span class="bbr-tag">Existing DEXs</span></li>
+            <li>Token standards <span class="bbr-tag">ERC-3643 · ERC-7943</span></li>
+            <li>Wallet (developer) <span class="bbr-tag">EIP-4337 · WalletConnect</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.track-block {
+  display: grid;
+  grid-template-columns: 1fr 240px 1fr;
+  gap: 0;
+  margin-bottom: 70px;
+}
+.track-card {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  padding: 32px 30px;
+  position: relative;
+}
+.track-card.track-a { border-radius: var(--radius-md) 0 0 var(--radius-md); border-right: none; }
+.track-card.track-b { border-radius: 0 var(--radius-md) var(--radius-md) 0; border-left: none; }
+.track-head { padding-bottom: 24px; border-bottom: 1px solid var(--bd-faint); margin-bottom: 24px; }
+.track-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--ac); letter-spacing: 0.1em;
+  margin-bottom: 14px;
+  padding: 4px 10px;
+  background: var(--ac-dim);
+  border-radius: 3px;
+}
+.track-tag .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 6px var(--ac-glow);
+}
+.track-tag .dot.amber { background: var(--ac-2); box-shadow: 0 0 6px rgba(255, 184, 77, 0.5); }
+.track-card.track-b .track-tag { color: var(--ac-2); background: var(--ac-2-dim); }
+.track-card h3 {
+  font-family: var(--display);
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx-1);
+  margin-bottom: 10px;
+}
+.track-sub {
+  font-size: 14px; line-height: 1.5;
+  color: var(--tx-2);
+}
+.track-list {
+  list-style: none;
+  display: flex; flex-direction: column;
+  gap: 10px; margin-bottom: 26px;
+}
+.track-list li {
+  display: flex; gap: 12px;
+  font-size: 13.5px;
+  color: var(--tx-2);
+  line-height: 1.45;
+}
+.tl-mark {
+  font-family: var(--mono);
+  color: var(--ac);
+  font-size: 14px;
+  flex-shrink: 0;
+  width: 16px;
+}
+.track-card.track-b .tl-mark { color: var(--ac-2); }
+.track-foot {
+  padding: 14px 16px;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-soft);
+  border-radius: 6px;
+}
+.tf-cap {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--tx-3); display: block; margin-bottom: 4px;
+}
+.track-foot strong {
+  font-size: 14px; color: var(--tx-1);
+  letter-spacing: -0.01em;
+}
+
+.track-spine {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 0;
+}
+.ts-pillar {
+  flex: 1; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--bd-mid), var(--ac), var(--ac-2), var(--bd-mid), transparent);
+}
+.ts-gate {
+  background: var(--bg-2);
+  border: 1px solid var(--ac);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  width: 200px;
+  text-align: center;
+  position: relative;
+}
+.ts-gate::before, .ts-gate::after {
+  content: ''; position: absolute;
+  width: 8px; height: 8px;
+  background: var(--ac);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--ac-glow);
+}
+.ts-gate::before { top: -4px; left: 50%; transform: translateX(-50%); }
+.ts-gate::after { bottom: -4px; left: 50%; transform: translateX(-50%); }
+.ts-gate-num {
+  font-family: var(--display);
+  font-size: 36px; font-weight: 600;
+  color: var(--ac); line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ts-gate-cap {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--tx-2); margin: 8px 0 12px;
+}
+.ts-gate-list {
+  display: flex; flex-direction: column; gap: 6px;
+  text-align: left;
+  font-size: 11px;
+  color: var(--tx-2);
+  border-top: 1px solid var(--bd-soft);
+  padding-top: 12px;
+}
+.ts-gate-flag {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ac); font-weight: 600;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--bd-soft);
+}
+
+.bbr-block {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px;
+}
+.bbr-block .kicker { margin: 0 0 22px; }
+.bbr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--bd-faint);
+}
+.bbr-col {
+  background: var(--bg-2);
+  padding: 24px 22px;
+}
+.bbr-head { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--bd-faint); }
+.bbr-icon {
+  font-size: 22px; color: var(--ac);
+  margin-bottom: 10px; line-height: 1;
+}
+.bbr-build .bbr-icon { color: var(--ac); }
+.bbr-rent .bbr-icon { color: var(--info); }
+.bbr-partner .bbr-icon { color: var(--ac-2); }
+.bbr-col h4 {
+  font-family: var(--display);
+  font-size: 22px; font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+  margin-bottom: 4px;
+}
+.bbr-cap {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tx-3);
+}
+.bbr-col ul {
+  list-style: none; display: flex; flex-direction: column; gap: 10px;
+}
+.bbr-col li {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--tx-1);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bd-faint);
+}
+.bbr-col li:last-child { border-bottom: none; }
+.bbr-tag {
+  font-family: var(--mono); font-size: 9.5px;
+  color: var(--tx-3);
+  background: var(--bg-3);
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+  text-align: right;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .track-block { grid-template-columns: 1fr; }
+  .track-card.track-a, .track-card.track-b {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--bd-soft);
+  }
+  .track-spine { flex-direction: row; padding: 24px 0; }
+  .ts-pillar { height: 1px; width: auto;
+    background: linear-gradient(90deg, transparent, var(--ac), transparent);
+  }
+  .bbr-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ========== SECTION: PILOT ECONOMICS ========== -->
+<section class="section" id="economics">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>07</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">One tower. <em>Three scenarios.</em></h2>
+      <div class="sec-aside">
+        <strong>VEON Jazz · Pakistan · Anchor pilot</strong>
+        1,000 of ~12,000 towers in initial SPV. $120M asset value at 8x EBITDA-equivalent. $30M first tranche issued in VSC. Quarterly distributions oracle-fed from Jazz billing.
+      </div>
+    </div>
+
+    <div class="econ-shell">
+
+      <!-- Scenario toggle -->
+      <div class="scenario-toggle" role="tablist" aria-label="Pilot scenario">
+        <button class="sc-btn" data-scenario="bear" role="tab">
+          <span class="sc-dot" style="background: var(--neg)"></span>
+          <span class="sc-name">Bear</span>
+          <span class="sc-sub">Pilot only · no follow-on</span>
+        </button>
+        <button class="sc-btn is-active" data-scenario="base" role="tab" aria-selected="true">
+          <span class="sc-dot" style="background: var(--ac)"></span>
+          <span class="sc-name">Base</span>
+          <span class="sc-sub">Pilot + 4 follow-ons · 36mo</span>
+        </button>
+        <button class="sc-btn" data-scenario="bull" role="tab">
+          <span class="sc-dot" style="background: var(--ac-2)"></span>
+          <span class="sc-name">Bull</span>
+          <span class="sc-sub">8 issuances · 4 jurisdictions</span>
+        </button>
+      </div>
+
+      <!-- Two-column body: assumption panel + numbers panel -->
+      <div class="econ-grid">
+
+        <!-- LEFT: Distinguishing assumption + revenue lines -->
+        <div class="econ-left">
+
+          <div class="econ-assumption" id="econAssumption">
+            <div class="ea-cap">Distinguishing assumption</div>
+            <div class="ea-body" id="eaBody">Pilot succeeds. 4 follow-on telco / towerco issuances over 36 months across UAE, ID, PK, BD. Foundation governance operational by M24.</div>
+          </div>
+
+          <div class="econ-lines">
+            <div class="el-row" data-line="issuance">
+              <div class="el-label">
+                <span class="el-cap">Cumulative issuance · M36</span>
+                <span class="el-sub">@ 1.5% take · primary</span>
+              </div>
+              <div class="el-val">
+                <span class="el-cur">$</span>
+                <span class="el-num" data-bear="30" data-base="200" data-bull="650">200</span>
+                <span class="el-suf">M</span>
+              </div>
+            </div>
+
+            <div class="el-row" data-line="outstanding">
+              <div class="el-label">
+                <span class="el-cap">Avg outstanding · servicing</span>
+                <span class="el-sub">@ 50bps · annualized</span>
+              </div>
+              <div class="el-val">
+                <span class="el-cur">$</span>
+                <span class="el-num" data-bear="25" data-base="130" data-bull="420">130</span>
+                <span class="el-suf">M</span>
+              </div>
+            </div>
+
+            <div class="el-row" data-line="trading">
+              <div class="el-label">
+                <span class="el-cap">Secondary trading volume</span>
+                <span class="el-sub">@ 30bps · both sides</span>
+              </div>
+              <div class="el-val">
+                <span class="el-cur">$</span>
+                <span class="el-num" data-bear="10" data-base="80" data-bull="320">80</span>
+                <span class="el-suf">M / yr</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Headline numbers card -->
+        <div class="econ-right">
+
+          <div class="econ-headline">
+            <div class="eh-cap">Year-3 ARR equivalent</div>
+            <div class="eh-num">
+              <span class="eh-cur">$</span>
+              <span class="eh-val" data-bear="0.2" data-base="1.1" data-bull="4.0">1.1</span>
+              <span class="eh-unit">M</span>
+            </div>
+            <div class="eh-bar-wrap">
+              <div class="eh-bar" id="ehBar" style="width: 27.5%"></div>
+            </div>
+            <div class="eh-bar-cap">
+              <span>Bear · $0.2M</span>
+              <span>Bull · $4.0M</span>
+            </div>
+          </div>
+
+          <div class="econ-cumulative">
+            <div class="ec-cap">3-year cumulative fee revenue</div>
+            <div class="ec-num">
+              <span class="ec-cur">$</span>
+              <span class="ec-val" data-bear="0.7" data-base="4.6" data-bull="15.0">4.6</span>
+              <span class="ec-unit">M</span>
+            </div>
+            <div class="ec-foot">
+              From issuance + servicing + trading. Net of pilot OpEx not modeled here.
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- VSC float economics — separate card -->
+      <div class="vsc-float-card">
+        <div class="vfc-head">
+          <div class="vfc-tag">// The number that matters more</div>
+          <h3 class="vfc-title">VSC float earnings dominate fees at scale.</h3>
+          <p class="vfc-sub">Every dollar of tokenized RWA cash flow distributed in VSC creates float at the wallet level until redeemed or spent. Float earns at T-bill rates. This is the BUIDL model in reverse.</p>
+        </div>
+
+        <div class="vfc-grid">
+
+          <div class="vfc-col">
+            <div class="vfc-cap">Base · M36</div>
+            <div class="vfc-stack">
+              <div class="vfc-line">
+                <span class="vfc-l">Annual flow in VSC</span>
+                <strong>$300M</strong>
+              </div>
+              <div class="vfc-line">
+                <span class="vfc-l">Avg float held</span>
+                <strong>12% · $36M</strong>
+              </div>
+              <div class="vfc-line is-headline">
+                <span class="vfc-l">Float earnings @ 4.5%</span>
+                <strong class="hl-ac">$1.6M / yr</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="vfc-col">
+            <div class="vfc-cap">Bull · M36</div>
+            <div class="vfc-stack">
+              <div class="vfc-line">
+                <span class="vfc-l">Annual flow in VSC</span>
+                <strong>$1.2B</strong>
+              </div>
+              <div class="vfc-line">
+                <span class="vfc-l">Avg float held</span>
+                <strong>18% · $216M</strong>
+              </div>
+              <div class="vfc-line is-headline">
+                <span class="vfc-l">Float earnings @ 4.5%</span>
+                <strong class="hl-ac">$9.7M / yr</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="vfc-col vfc-takeaway">
+            <div class="vfc-cap">Read</div>
+            <p class="vfc-tk">Bull-case float earnings exceed fee earnings by <strong>~2.4×</strong>. By M60 across 8 telcos and 3 non-telco anchors, the same fee schedule applied to a $2B+ outstanding base produces $20–40M ARR. Float compounds separately.</p>
+            <div class="vfc-meta">
+              <span>Source · §6 Bridge Thesis Research</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.econ-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.scenario-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-1);
+  padding: 8px;
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+}
+.sc-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--tx-2);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.sc-btn:hover { background: var(--bg-2); color: var(--tx-1); }
+.sc-btn.is-active {
+  background: var(--bg-2);
+  border-color: var(--bd);
+  color: var(--tx-1);
+}
+.sc-btn.is-active::after {
+  content: '';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 6px; height: 6px;
+  background: var(--ac);
+  border-radius: 50%;
+}
+.sc-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.sc-name {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--tx-1);
+  letter-spacing: -0.01em;
+}
+.sc-btn.is-active .sc-name { color: var(--tx-1); }
+.sc-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+}
+
+.econ-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.econ-left {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.econ-assumption {
+  background: var(--bg-2);
+  border-left: 2px solid var(--ac);
+  padding: 16px 18px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.ea-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ac);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.ea-body {
+  font-size: 13.5px;
+  color: var(--tx-1);
+  line-height: 1.55;
+  transition: opacity 0.25s ease;
+}
+.ea-body.fade-out { opacity: 0; }
+
+.econ-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.el-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--bd-faint);
+}
+.el-row:last-child { border-bottom: none; }
+.el-label { display: flex; flex-direction: column; gap: 4px; }
+.el-cap {
+  font-size: 13px;
+  color: var(--tx-1);
+  font-weight: 500;
+}
+.el-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+}
+.el-val {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--tx-1);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.el-cur { color: var(--tx-3); font-size: 16px; }
+.el-suf { color: var(--tx-2); font-size: 14px; font-family: var(--mono); margin-left: 4px; }
+.el-num { transition: color 0.25s ease; }
+.el-row.is-flashing .el-num { color: var(--ac); }
+
+.econ-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.econ-headline {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.econ-headline::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ac), transparent);
+  opacity: 0.6;
+}
+.eh-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--tx-2);
+  margin-bottom: 12px;
+}
+.eh-num {
+  font-family: var(--display);
+  font-size: 88px;
+  font-weight: 500;
+  color: var(--ac);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+.eh-cur { font-size: 36px; color: var(--tx-3); }
+.eh-val { transition: all 0.3s ease; }
+.eh-unit { font-size: 36px; color: var(--tx-2); font-family: var(--mono); }
+
+.eh-bar-wrap {
+  height: 4px;
+  background: var(--bg-3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.eh-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neg), var(--ac), var(--ac-2));
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.eh-bar-cap {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--tx-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.econ-cumulative {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+}
+.ec-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-2);
+  margin-bottom: 10px;
+}
+.ec-num {
+  font-family: var(--display);
+  font-size: 44px;
+  font-weight: 500;
+  color: var(--tx-1);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+.ec-cur { font-size: 22px; color: var(--tx-3); }
+.ec-val { transition: all 0.3s ease; }
+.ec-unit { font-size: 22px; color: var(--tx-2); font-family: var(--mono); }
+.ec-foot {
+  font-size: 11.5px;
+  color: var(--tx-3);
+  line-height: 1.55;
+  padding-top: 14px;
+  border-top: 1px solid var(--bd-faint);
+}
+
+.vsc-float-card {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.vsc-float-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 90% 10%, rgba(212,255,60,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.vfc-head {
+  margin-bottom: 28px;
+  max-width: 720px;
+  position: relative;
+  z-index: 1;
+}
+.vfc-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ac);
+  margin-bottom: 10px;
+}
+.vfc-title {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--tx-1);
+  margin-bottom: 12px;
+}
+.vfc-sub {
+  font-size: 14px;
+  color: var(--tx-2);
+  line-height: 1.55;
+}
+
+.vfc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 1px;
+  background: var(--bd-faint);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+.vfc-col {
+  background: var(--bg-2);
+  padding: 22px 24px;
+}
+.vfc-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+  margin-bottom: 18px;
+}
+.vfc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.vfc-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bd-faint);
+  font-size: 12px;
+}
+.vfc-line:last-child { border-bottom: none; }
+.vfc-l { color: var(--tx-2); }
+.vfc-line strong {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tx-1);
+  letter-spacing: -0.01em;
+}
+.vfc-line.is-headline { padding-top: 14px; }
+.vfc-line.is-headline strong { font-size: 22px; }
+.hl-ac { color: var(--ac) !important; }
+
+.vfc-takeaway { background: var(--bg-1); }
+.vfc-tk {
+  font-size: 13px;
+  color: var(--tx-1);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+.vfc-tk strong { color: var(--ac); font-weight: 600; }
+.vfc-meta {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tx-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--bd-faint);
+}
+
+@media (max-width: 1000px) {
+  .econ-grid { grid-template-columns: 1fr; }
+  .vfc-grid { grid-template-columns: 1fr; }
+  .scenario-toggle { grid-template-columns: 1fr; }
+  .eh-num { font-size: 64px; }
+  .eh-cur, .eh-unit { font-size: 26px; }
+}
+</style>
+
+<!-- ========== SECTION: TOKENOMICS & VSC ========== -->
+<section class="section" id="tokenomics">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>08</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">Built for institutions. <em>Not for trading desks.</em></h2>
+      <div class="sec-aside">
+        <strong>Core principle</strong>
+        Institutions cannot and often will not hold a volatile governance token. Telcos pay platform fees in USD or VSC. Foundation receives, deploys a fixed % to open-market buybacks. Token holders capture network growth — separately from the customer.
+      </div>
+    </div>
+
+    <!-- Distribution + Flywheel grid -->
+    <div class="tok-grid">
+
+      <!-- Distribution -->
+      <div class="tok-dist">
+        <div class="td-head">
+          <div class="kicker">// $ZUNO distribution</div>
+          <p class="td-sub">Indicative. Locked under decision D3 (TGE M24).</p>
+        </div>
+
+        <!-- Stacked horizontal bar visualization -->
+        <div class="td-bar-stack">
+          <div class="td-bar td-eco" style="--w: 32%; --c: var(--ac)" data-pct="32%" data-name="Ecosystem · builder grants · airdrop">
+            <div class="td-bar-inner"></div>
+          </div>
+          <div class="td-bar td-team" style="--w: 20%; --c: #9cba2c" data-pct="20%" data-name="Team &amp; contributors · 4yr vest · 1yr cliff">
+            <div class="td-bar-inner"></div>
+          </div>
+          <div class="td-bar td-strat" style="--w: 18%; --c: var(--ac-2)" data-pct="18%" data-name="Strategic investors · locked · anchor list">
+            <div class="td-bar-inner"></div>
+          </div>
+          <div class="td-bar td-found" style="--w: 15%; --c: var(--info)" data-pct="15%" data-name="Foundation treasury · governed">
+            <div class="td-bar-inner"></div>
+          </div>
+          <div class="td-bar td-liq" style="--w: 10%; --c: #6E6F6A" data-pct="10%" data-name="Liquidity &amp; exchange-making">
+            <div class="td-bar-inner"></div>
+          </div>
+          <div class="td-bar td-adv" style="--w: 5%; --c: #45464A" data-pct="5%" data-name="Advisory &amp; partnerships">
+            <div class="td-bar-inner"></div>
+          </div>
+        </div>
+
+        <ul class="td-legend">
+          <li><span class="td-sw" style="background: var(--ac)"></span><span class="td-l">Ecosystem · builder grants · airdrop</span><span class="td-p">32%</span></li>
+          <li><span class="td-sw" style="background: #9cba2c"></span><span class="td-l">Team &amp; contributors</span><span class="td-p">20%</span></li>
+          <li><span class="td-sw" style="background: var(--ac-2)"></span><span class="td-l">Strategic investors · locked</span><span class="td-p">18%</span></li>
+          <li><span class="td-sw" style="background: var(--info)"></span><span class="td-l">Foundation treasury · governed</span><span class="td-p">15%</span></li>
+          <li><span class="td-sw" style="background: #6E6F6A"></span><span class="td-l">Liquidity &amp; exchange-making</span><span class="td-p">10%</span></li>
+          <li><span class="td-sw" style="background: #45464A"></span><span class="td-l">Advisory &amp; partnerships</span><span class="td-p">5%</span></li>
+        </ul>
+
+        <div class="td-anchors">
+          <div class="td-anchors-cap">// Strategic investor anchors targeted</div>
+          <div class="td-anchor-list">
+            <div class="td-anchor">Tier-1 telco group</div>
+            <div class="td-anchor">Sovereign / regional fund</div>
+            <div class="td-anchor">Institutional crypto fund</div>
+            <div class="td-anchor">Regional family office</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Value Flywheel -->
+      <div class="tok-flywheel">
+        <div class="td-head">
+          <div class="kicker">// Value accrual flywheel</div>
+          <p class="td-sub">Hyperliquid-style buybacks, institutional pass-through.</p>
+        </div>
+
+        <div class="fw-stage">
+          <svg viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg" class="fw-svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="fwCoreGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#D4FF3C" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#D4FF3C" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="fwArc" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#D4FF3C" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#D4FF3C" stop-opacity="0.15"/>
+              </linearGradient>
+              <marker id="fwArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#D4FF3C"/>
+              </marker>
+            </defs>
+
+            <!-- Core orb -->
+            <circle cx="230" cy="230" r="120" fill="url(#fwCoreGrad)"/>
+            <circle cx="230" cy="230" r="58" fill="#0C0E11" stroke="#D4FF3C" stroke-width="1.5"/>
+            <circle cx="230" cy="230" r="58" fill="none" stroke="#D4FF3C" stroke-width="1" stroke-dasharray="2 4" opacity="0.5">
+              <animateTransform attributeName="transform" type="rotate" from="0 230 230" to="360 230 230" dur="40s" repeatCount="indefinite"/>
+            </circle>
+            <text x="230" y="225" text-anchor="middle" fill="#D4FF3C" font-family="Bricolage Grotesque, sans-serif" font-size="14" font-weight="600" letter-spacing="0.04em">FOUNDATION</text>
+            <text x="230" y="244" text-anchor="middle" fill="#B5B6B0" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.1em">BUYBACK · BURN</text>
+
+            <!-- Outer ring nodes -->
+            <!-- Top: Telco fees -->
+            <g class="fw-node">
+              <circle cx="230" cy="60" r="38" fill="#131519" stroke="#2A2C30" stroke-width="1"/>
+              <text x="230" y="56" text-anchor="middle" fill="#F2F1EC" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">Telco fees</text>
+              <text x="230" y="71" text-anchor="middle" fill="#6E6F6A" font-family="JetBrains Mono, monospace" font-size="8">USD · VSC</text>
+            </g>
+
+            <!-- Right: Float yield -->
+            <g class="fw-node">
+              <circle cx="380" cy="170" r="38" fill="#131519" stroke="#2A2C30" stroke-width="1"/>
+              <text x="380" y="166" text-anchor="middle" fill="#F2F1EC" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">VSC float</text>
+              <text x="380" y="181" text-anchor="middle" fill="#6E6F6A" font-family="JetBrains Mono, monospace" font-size="8">T-BILL YLD</text>
+            </g>
+
+            <!-- Bottom right: Sequencer -->
+            <g class="fw-node">
+              <circle cx="380" cy="310" r="38" fill="#131519" stroke="#2A2C30" stroke-width="1"/>
+              <text x="380" y="306" text-anchor="middle" fill="#F2F1EC" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">Gas + seq.</text>
+              <text x="380" y="321" text-anchor="middle" fill="#6E6F6A" font-family="JetBrains Mono, monospace" font-size="8">PROTOCOL</text>
+            </g>
+
+            <!-- Bottom: Token holders -->
+            <g class="fw-node fw-node-holder">
+              <circle cx="230" cy="400" r="42" fill="#131519" stroke="#D4FF3C" stroke-width="1.5"/>
+              <text x="230" y="395" text-anchor="middle" fill="#D4FF3C" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">$ZUNO holders</text>
+              <text x="230" y="411" text-anchor="middle" fill="#B5B6B0" font-family="JetBrains Mono, monospace" font-size="8">CAPTURE GROWTH</text>
+            </g>
+
+            <!-- Bottom left: App revenue -->
+            <g class="fw-node">
+              <circle cx="80" cy="310" r="38" fill="#131519" stroke="#2A2C30" stroke-width="1"/>
+              <text x="80" y="306" text-anchor="middle" fill="#F2F1EC" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">App fees</text>
+              <text x="80" y="321" text-anchor="middle" fill="#6E6F6A" font-family="JetBrains Mono, monospace" font-size="8">SDK TAKE</text>
+            </g>
+
+            <!-- Top left: Issuance -->
+            <g class="fw-node">
+              <circle cx="80" cy="170" r="38" fill="#131519" stroke="#2A2C30" stroke-width="1"/>
+              <text x="80" y="166" text-anchor="middle" fill="#F2F1EC" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="600">Issuance</text>
+              <text x="80" y="181" text-anchor="middle" fill="#6E6F6A" font-family="JetBrains Mono, monospace" font-size="8">PRIMARY · SEC</text>
+            </g>
+
+            <!-- Inflow arrows (5 sources → core) -->
+            <line x1="230" y1="98" x2="230" y2="172" stroke="url(#fwArc)" stroke-width="1.2" marker-end="url(#fwArrow)"/>
+            <line x1="342" y1="170" x2="290" y2="215" stroke="url(#fwArc)" stroke-width="1.2" marker-end="url(#fwArrow)"/>
+            <line x1="342" y1="310" x2="290" y2="252" stroke="url(#fwArc)" stroke-width="1.2" marker-end="url(#fwArrow)"/>
+            <line x1="118" y1="170" x2="170" y2="215" stroke="url(#fwArc)" stroke-width="1.2" marker-end="url(#fwArrow)"/>
+            <line x1="118" y1="310" x2="170" y2="252" stroke="url(#fwArc)" stroke-width="1.2" marker-end="url(#fwArrow)"/>
+
+            <!-- Outflow arrow (core → token holders) -->
+            <line x1="230" y1="288" x2="230" y2="358" stroke="#D4FF3C" stroke-width="1.6" marker-end="url(#fwArrow)" stroke-dasharray="4 3">
+              <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1.2s" repeatCount="indefinite"/>
+            </line>
+
+            <!-- Pulsing dots on inflow lines -->
+            <circle r="2.5" fill="#D4FF3C">
+              <animateMotion path="M 230,98 L 230,172" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            <circle r="2.5" fill="#D4FF3C">
+              <animateMotion path="M 342,170 L 290,215" dur="2.6s" repeatCount="indefinite" begin="0.4s"/>
+            </circle>
+            <circle r="2.5" fill="#D4FF3C">
+              <animateMotion path="M 342,310 L 290,252" dur="2.8s" repeatCount="indefinite" begin="0.8s"/>
+            </circle>
+            <circle r="2.5" fill="#D4FF3C">
+              <animateMotion path="M 118,170 L 170,215" dur="3.2s" repeatCount="indefinite" begin="1.2s"/>
+            </circle>
+            <circle r="2.5" fill="#D4FF3C">
+              <animateMotion path="M 118,310 L 170,252" dur="2.7s" repeatCount="indefinite" begin="1.6s"/>
+            </circle>
+          </svg>
+        </div>
+
+        <div class="fw-foot">
+          <div class="fw-foot-row">
+            <span class="fw-foot-cap">Inflows</span>
+            <span>Issuance · servicing · trading · gas · sequencer · float yield · app fees</span>
+          </div>
+          <div class="fw-foot-row">
+            <span class="fw-foot-cap">Mechanism</span>
+            <span>Fixed % of net revenue → open-market buybacks → governed treasury</span>
+          </div>
+          <div class="fw-foot-row">
+            <span class="fw-foot-cap">Outcome</span>
+            <span>Token holders capture growth without telco needing to hold $ZUNO</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- VSC Spec Card -->
+    <div class="vsc-spec">
+      <div class="vs-head">
+        <div class="vs-tag">VSC · The trust-layer stablecoin</div>
+        <h3 class="vs-title">1:1 fiat. T-Bills only. Multi-FX corridors. CBDC-bridge ready.</h3>
+      </div>
+
+      <div class="vs-grid">
+        <div class="vs-col">
+          <div class="vs-cap">Issuer</div>
+          <div class="vs-val">ADGM trust</div>
+          <div class="vs-sub">UK common law · institutional credibility · CBB Bahrain as fallback if ADGM slips beyond M9</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-cap">Reserve composition</div>
+          <div class="vs-val">T-Bills + insured cash</div>
+          <div class="vs-sub">No commercial paper. Audited monthly. BNY Mellon · State Street primary custody</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-cap">Yield treatment</div>
+          <div class="vs-val">VSC pays no yield</div>
+          <div class="vs-sub">Tokenized MMF wrapper as a separate product layer for yield-bearing exposure</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-cap">Multi-FX corridors</div>
+          <div class="vs-val">VSC-USD primary</div>
+          <div class="vs-sub">VSC-AED · VSC-IDR · VSC-PKR as corridor coins. Regional bank partners for local custody</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-cap">Tech rails</div>
+          <div class="vs-val">Bridge · M0 · Brale</div>
+          <div class="vs-sub">Mint / burn / settlement infrastructure rented. Reserve and policy layer is built.</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-cap">CBDC posture</div>
+          <div class="vs-val">Coexist · don't compete</div>
+          <div class="vs-sub">Bridge primitives to Aber · Digital Dirham · Digital Rupiah. Wholesale rails sit below VSC retail.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.tok-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.tok-dist, .tok-flywheel {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px 28px;
+}
+.td-head { margin-bottom: 24px; }
+.td-sub {
+  font-size: 12px;
+  color: var(--tx-2);
+  margin-top: 6px;
+}
+.td-bar-stack {
+  display: flex;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-faint);
+}
+.td-bar {
+  width: var(--w);
+  background: var(--c);
+  position: relative;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.td-bar-inner {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 50%);
+}
+.td-bar:hover { transform: scaleY(1.05); }
+.td-bar:hover::after {
+  content: attr(data-name) ' · ' attr(data-pct);
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-2);
+  border: 1px solid var(--bd);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--tx-1);
+  white-space: nowrap;
+  z-index: 10;
+  letter-spacing: 0.04em;
+}
+
+.td-legend {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 24px;
+}
+.td-legend li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bd-faint);
+  font-size: 12.5px;
+}
+.td-legend li:last-child { border-bottom: none; }
+.td-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.td-l { color: var(--tx-1); }
+.td-p {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tx-2);
+  font-weight: 500;
+}
+
+.td-anchors {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+.td-anchors-cap {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+  margin-bottom: 12px;
+}
+.td-anchor-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.td-anchor {
+  font-size: 12px;
+  color: var(--tx-1);
+  padding: 8px 12px;
+  background: var(--bg-1);
+  border: 1px solid var(--bd-faint);
+  border-radius: 3px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tok-flywheel {
+  display: flex;
+  flex-direction: column;
+}
+.fw-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  margin-bottom: 18px;
+  position: relative;
+}
+.fw-svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+.fw-foot {
+  background: var(--bg-2);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fw-foot-row {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 14px;
+  align-items: baseline;
+  font-size: 12px;
+  padding: 6px 0;
+}
+.fw-foot-cap {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ac);
+  font-weight: 600;
+}
+.fw-foot-row span:last-child { color: var(--tx-2); line-height: 1.5; }
+
+.vsc-spec {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.vsc-spec::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ac) 0%, transparent 50%);
+}
+.vs-head { margin-bottom: 28px; max-width: 760px; }
+.vs-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ac);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.vs-title {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--tx-1);
+}
+.vs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--bd-faint);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.vs-col {
+  background: var(--bg-2);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vs-cap {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+}
+.vs-val {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+}
+.vs-sub {
+  font-size: 11.5px;
+  color: var(--tx-2);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+@media (max-width: 1100px) {
+  .tok-grid { grid-template-columns: 1fr; }
+  .vs-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .vs-grid { grid-template-columns: 1fr; }
+  .td-anchor-list { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ========== SECTION: ROADMAP WITH GATES ========== -->
+<section class="section" id="roadmap">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="sec-num"><strong>09</strong><span>/ <span class="tot">09</span></span></div>
+      <h2 class="sec-title">Roadmap with gates. <em>No milestone crossed without its condition.</em></h2>
+      <div class="sec-aside">
+        <strong>Sequencing rule</strong>
+        Crossing a gate without the condition met is the most common failure pattern in regulated fintech. We don't cross. Each gate has a Plan B captured in §10 of the underlying research.
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="rm-block">
+      <!-- Track header -->
+      <div class="rm-track-header">
+        <div class="rm-th-label">M0</div>
+        <div class="rm-th-label">M6</div>
+        <div class="rm-th-label">M12</div>
+        <div class="rm-th-label">M18</div>
+        <div class="rm-th-label">M24</div>
+        <div class="rm-th-label">M36</div>
+      </div>
+
+      <!-- Phase bars -->
+      <div class="rm-phases">
+        <div class="rm-phase rm-phase-a" style="left: 0%; width: 16.67%">
+          <span class="rmp-cap">Track A · Light</span>
+        </div>
+        <div class="rm-phase rm-phase-build" style="left: 16.67%; width: 33.33%">
+          <span class="rmp-cap">Series · Pilot scaling</span>
+        </div>
+        <div class="rm-phase rm-phase-b" style="left: 50%; width: 50%">
+          <span class="rmp-cap">Track B · Sovereign</span>
+        </div>
+      </div>
+
+      <!-- Spine line -->
+      <div class="rm-spine"></div>
+
+      <!-- Milestones -->
+      <div class="rm-milestones">
+
+        <div class="rm-ms" style="left: 4%">
+          <div class="rm-dot rm-dot-live"></div>
+          <div class="rm-card rm-card-up">
+            <div class="rm-card-month">M0–3</div>
+            <div class="rm-card-title">VEON MSA · Foundation entity</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Gate</span> Signed MSA · JazzCash sandbox API · ADGM Foundation incorporation</div>
+            <div class="rm-card-status status-flight">In flight</div>
+          </div>
+        </div>
+
+        <div class="rm-ms" style="left: 17%">
+          <div class="rm-dot rm-dot-current"></div>
+          <div class="rm-card rm-card-down">
+            <div class="rm-card-month">M3–6</div>
+            <div class="rm-card-title">Track A live · First Jazz Tower note</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Gate</span> SECP no-action · SBP comfort on JazzCash flow · Fireblocks audit</div>
+            <div class="rm-card-status status-open">Open</div>
+          </div>
+        </div>
+
+        <div class="rm-ms" style="left: 31%">
+          <div class="rm-dot rm-dot-pending"></div>
+          <div class="rm-card rm-card-up">
+            <div class="rm-card-month">M6–9</div>
+            <div class="rm-card-title">$10M TVL · Banglalink LOI · $1M yield distributed</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Gate</span> Pilot operating 90 days incident-free · Fasset retail integration live</div>
+            <div class="rm-card-status status-open">Open</div>
+          </div>
+        </div>
+
+        <div class="rm-ms rm-ms-decision" style="left: 50%">
+          <div class="rm-dot rm-dot-decision"></div>
+          <div class="rm-card rm-card-down rm-card-decision">
+            <div class="rm-card-month">M18 · Decision gate</div>
+            <div class="rm-card-title">Track B chain locked</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Conditions</span> $1B annualized flow · 4+ partners live · chain-partner economics on offer</div>
+            <div class="rm-card-status status-decision">Decision</div>
+          </div>
+        </div>
+
+        <div class="rm-ms" style="left: 67%">
+          <div class="rm-dot rm-dot-pending"></div>
+          <div class="rm-card rm-card-up">
+            <div class="rm-card-month">M18–24</div>
+            <div class="rm-card-title">Track B mainnet · $ZUNO TGE</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Gate</span> 4 audits passed · 5+ validators · $50M ARR · TGE compliance cleared</div>
+            <div class="rm-card-status status-park">Park to M18</div>
+          </div>
+        </div>
+
+        <div class="rm-ms" style="left: 88%">
+          <div class="rm-dot rm-dot-pending"></div>
+          <div class="rm-card rm-card-down">
+            <div class="rm-card-month">M24–36</div>
+            <div class="rm-card-title">8–10 telcos · Cross-corridor &gt; $1B/yr</div>
+            <div class="rm-card-gate"><span class="rm-gate-cap">Gate</span> Cross-telco volume &gt; 25% of total · third-party developer activity material</div>
+            <div class="rm-card-status status-park">Gated by M24</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Open Decisions Table -->
+    <div class="dec-block">
+      <div class="dec-head">
+        <div class="kicker">// Open decisions · Seven calls JD locks</div>
+        <p class="dec-sub">Each has a recommendation. Lock sequence drives the next 90 days.</p>
+      </div>
+
+      <div class="dec-table">
+        <div class="dec-row dec-head-row">
+          <div class="dec-c-num">#</div>
+          <div class="dec-c-name">Decision</div>
+          <div class="dec-c-rec">Recommendation</div>
+          <div class="dec-c-when">Lock by</div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">01</div>
+          <div class="dec-c-name">Own / Zuno product architecture</div>
+          <div class="dec-c-rec">Same-roof segmentation: <em>Own = retail · Zuno = enterprise/B2B</em>. Distinct product portfolios under one Fasset roof. Avoids cannibalization, lets each team optimize.</div>
+          <div class="dec-c-when"><span class="when-tag now">Lock now</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">02</div>
+          <div class="dec-c-name">Track B chain layer</div>
+          <div class="dec-c-rec">Avalanche L1 or Polygon CDK — model both before M6. Sovereign greenfield is rejected: no innovation justifies the cost in year 1.</div>
+          <div class="dec-c-when"><span class="when-tag mid">Lock by M6</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">03</div>
+          <div class="dec-c-name">$ZUNO launch timing</div>
+          <div class="dec-c-rec">M24 — only after $50M ARR run-rate and 4 telcos in production. Earlier launches with thin volume tank in this market.</div>
+          <div class="dec-c-when"><span class="when-tag late">M24</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">04</div>
+          <div class="dec-c-name">Capital plan</div>
+          <div class="dec-c-rec">$50M strategic Series — enough to fund 24 months at the build pace required. Token sale layered at M18–24 once value-accrual mechanism is live.</div>
+          <div class="dec-c-when"><span class="when-tag soon">Open · Q3</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">05</div>
+          <div class="dec-c-name">VSC issuer jurisdiction</div>
+          <div class="dec-c-rec">ADGM trust — UK common law plus institutional credibility. Bahrain CBB as fallback if ADGM timing slips beyond M9.</div>
+          <div class="dec-c-when"><span class="when-tag soon">Open · 30d</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">06</div>
+          <div class="dec-c-name">Sharia compliance framework</div>
+          <div class="dec-c-rec">Embedded board with binding fatwa coverage. Plume, Polymesh, Provenance, Canton don't have it. In our geography it's a moat, not a feature.</div>
+          <div class="dec-c-when"><span class="when-tag soon">Open · 30d</span></div>
+        </div>
+
+        <div class="dec-row">
+          <div class="dec-c-num">07</div>
+          <div class="dec-c-name">First non-telco vertical</div>
+          <div class="dec-c-rec">K-Electric corporate treasury or similar. Buyer profile already understands tokenized money market exposure. Defer execution to M18.</div>
+          <div class="dec-c-when"><span class="when-tag late">Park · M18</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top 5 Risks -->
+    <div class="risks-block">
+      <div class="rk-head">
+        <div class="kicker">// Top five risks · ranked · with named owners</div>
+        <p class="rk-sub">From §9 of Bridge Thesis Research. Each risk has an explicit mitigation.</p>
+      </div>
+
+      <div class="rk-grid">
+
+        <div class="rk-card rk-rank-1">
+          <div class="rk-rank">01</div>
+          <div class="rk-body">
+            <h4>Regulatory slip on PVARA tokenized note</h4>
+            <p class="rk-why">SECP / PVARA approval for tokenized tower note has no precedent. Slip could push pilot 6–12 months.</p>
+            <div class="rk-mit"><span class="rk-mit-cap">Mitigation</span> Engage SECP and PVARA in parallel from M0. UAE / Bahrain issuance with PK distribution as Plan B.</div>
+            <div class="rk-owner"><span class="rk-owner-cap">Owner</span> Reg Lead</div>
+          </div>
+        </div>
+
+        <div class="rk-card rk-rank-2">
+          <div class="rk-rank">02</div>
+          <div class="rk-body">
+            <h4>VEON Group procurement velocity</h4>
+            <p class="rk-why">Even with Jazz support, Group sign-off on multi-market template moves at 9–18 month pace.</p>
+            <div class="rk-mit"><span class="rk-mit-cap">Mitigation</span> Run pilot with Jazz alone first. Group conversation in parallel, not on critical path.</div>
+            <div class="rk-owner"><span class="rk-owner-cap">Owner</span> BD Lead</div>
+          </div>
+        </div>
+
+        <div class="rk-card rk-rank-3">
+          <div class="rk-rank">03</div>
+          <div class="rk-body">
+            <h4>Capital under-resourcing</h4>
+            <p class="rk-why">$26.7M raised vs. $80–250M needed for the strategy described. Plume is on $30M; Securitize $123M. Behind on capital.</p>
+            <div class="rk-mit"><span class="rk-mit-cap">Mitigation</span> Clarify strategic raise ambition this quarter. Either raise $50–100M with anchors or scope strategy to match capital.</div>
+            <div class="rk-owner"><span class="rk-owner-cap">Owner</span> CEO + Board</div>
+          </div>
+        </div>
+
+        <div class="rk-card rk-rank-4">
+          <div class="rk-rank">04</div>
+          <div class="rk-body">
+            <h4>TradFi consolidation move</h4>
+            <p class="rk-why">Centrifuge prediction: 2026 sees DeFi-native rails acquired by banks / asset managers. Approach to Fasset is plausible.</p>
+            <div class="rk-mit"><span class="rk-mit-cap">Mitigation</span> Decide whether Fasset is acquirer / acquired / independent before the approach happens.</div>
+            <div class="rk-owner"><span class="rk-owner-cap">Owner</span> JD + Board</div>
+          </div>
+        </div>
+
+        <div class="rk-card rk-rank-5">
+          <div class="rk-rank">05</div>
+          <div class="rk-body">
+            <h4>Telco / partner self-build risk</h4>
+            <p class="rk-why">VEON / E& / Ooredoo could try to internalize tokenization. Most large telcos have a "build vs buy" reflex.</p>
+            <div class="rk-mit"><span class="rk-mit-cap">Mitigation</span> Cross-telco network effect (VSC settlement). Plus depth of Tokenization IB function makes self-build expensive.</div>
+            <div class="rk-owner"><span class="rk-owner-cap">Owner</span> Product + BD</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.rm-block {
+  position: relative;
+  padding: 60px 32px 60px;
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  margin-bottom: 40px;
+  overflow: visible;
+}
+.rm-track-header {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin-bottom: 24px;
+  position: relative;
+}
+.rm-th-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--tx-3);
+  text-transform: uppercase;
+  text-align: left;
+  padding-left: 4px;
+  border-left: 1px solid var(--bd-faint);
+  height: 18px;
+}
+.rm-th-label:first-child { color: var(--ac); border-left-color: var(--ac); }
+
+.rm-phases {
+  position: relative;
+  height: 36px;
+  margin-bottom: 28px;
+  display: block;
+}
+.rm-phase {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-1);
+  border: 1px solid var(--bd-faint);
+}
+.rm-phase-a {
+  background: rgba(212, 255, 60, 0.12);
+  border-color: rgba(212, 255, 60, 0.4);
+  color: var(--ac);
+}
+.rm-phase-build {
+  background: var(--bg-2);
+  color: var(--tx-2);
+}
+.rm-phase-b {
+  background: rgba(255, 184, 77, 0.08);
+  border-color: rgba(255, 184, 77, 0.3);
+  color: var(--ac-2);
+}
+
+.rm-spine {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ac) 0%, var(--bd) 50%, var(--ac-2) 100%);
+  opacity: 0.5;
+  margin: 0 0 0;
+}
+
+.rm-milestones {
+  position: relative;
+  height: 280px;
+  margin-top: -1px;
+}
+.rm-ms {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+}
+.rm-dot {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 2px solid var(--bd);
+  z-index: 2;
+}
+.rm-dot-live { background: var(--ac); border-color: var(--ac); box-shadow: 0 0 0 4px rgba(212,255,60,0.15); }
+.rm-dot-current { background: var(--ac); border-color: var(--ac); }
+.rm-dot-current::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--ac);
+  animation: pulse-ring 2s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.rm-dot-pending { background: var(--bg-2); border-color: var(--tx-3); }
+.rm-dot-decision {
+  background: var(--ac-2);
+  border-color: var(--ac-2);
+  width: 18px; height: 18px;
+  top: -9px; left: -9px;
+  box-shadow: 0 0 0 5px rgba(255,184,77,0.15);
+}
+
+.rm-card {
+  position: absolute;
+  width: 220px;
+  background: var(--bg-2);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 12px;
+}
+.rm-card::before {
+  content: '';
+  position: absolute;
+  width: 1px;
+  background: var(--bd);
+  left: 14px;
+}
+.rm-card-up {
+  bottom: 24px;
+  left: -14px;
+}
+.rm-card-up::before {
+  bottom: -16px;
+  height: 16px;
+}
+.rm-card-down {
+  top: 22px;
+  left: -14px;
+}
+.rm-card-down::before {
+  top: -16px;
+  height: 16px;
+}
+.rm-card-decision {
+  border-color: var(--ac-2);
+  background: rgba(255,184,77,0.04);
+}
+.rm-card-month {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ac);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.rm-card-decision .rm-card-month { color: var(--ac-2); }
+.rm-card-title {
+  font-size: 13px;
+  color: var(--tx-1);
+  font-weight: 500;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+.rm-card-gate {
+  font-size: 11px;
+  color: var(--tx-2);
+  line-height: 1.45;
+  padding: 8px 0;
+  border-top: 1px solid var(--bd-faint);
+}
+.rm-gate-cap {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--tx-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+.rm-card-status {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.status-flight { background: rgba(92,194,255,0.12); color: var(--info); }
+.status-open { background: rgba(212,255,60,0.12); color: var(--ac); }
+.status-decision { background: rgba(255,184,77,0.15); color: var(--ac-2); }
+.status-park { background: var(--bg-3); color: var(--tx-3); }
+
+/* Decisions block */
+.dec-block {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  margin-bottom: 40px;
+}
+.dec-head { margin-bottom: 24px; }
+.dec-sub {
+  font-size: 12.5px;
+  color: var(--tx-2);
+  margin-top: 6px;
+}
+.dec-table {
+  display: flex;
+  flex-direction: column;
+}
+.dec-row {
+  display: grid;
+  grid-template-columns: 60px 1.2fr 2.4fr 130px;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--bd-faint);
+  font-size: 13px;
+  transition: background 0.2s ease;
+}
+.dec-row:hover:not(.dec-head-row) {
+  background: linear-gradient(90deg, transparent, rgba(212,255,60,0.03) 50%, transparent);
+}
+.dec-head-row {
+  border-bottom: 1px solid var(--bd);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--tx-3);
+  padding: 12px 0;
+}
+.dec-c-num {
+  font-family: var(--mono);
+  color: var(--tx-3);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.dec-row:not(.dec-head-row) .dec-c-num {
+  color: var(--ac);
+  font-weight: 600;
+  font-size: 13px;
+}
+.dec-c-name {
+  color: var(--tx-1);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.dec-c-rec {
+  color: var(--tx-2);
+  line-height: 1.55;
+}
+.dec-c-rec em { color: var(--ac); font-style: normal; }
+.when-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.when-tag.now { background: var(--ac); color: var(--bg-0); }
+.when-tag.soon { background: rgba(212,255,60,0.15); color: var(--ac); }
+.when-tag.mid { background: rgba(255,184,77,0.15); color: var(--ac-2); }
+.when-tag.late { background: var(--bg-3); color: var(--tx-2); }
+
+/* Risks block */
+.risks-block {
+  background: var(--bg-1);
+  border: 1px solid var(--bd-soft);
+  border-radius: var(--radius-md);
+  padding: 32px;
+}
+.rk-head { margin-bottom: 24px; }
+.rk-sub {
+  font-size: 12.5px;
+  color: var(--tx-2);
+  margin-top: 6px;
+}
+.rk-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--bd-faint);
+  border: 1px solid var(--bd-faint);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.rk-card {
+  background: var(--bg-2);
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+.rk-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 24px; height: 2px;
+  background: var(--neg);
+}
+.rk-rank-1::before { background: var(--neg); }
+.rk-rank-2::before { background: #ff7a4d; }
+.rk-rank-3::before { background: var(--ac-2); }
+.rk-rank-4::before { background: var(--ac-2); opacity: 0.7; }
+.rk-rank-5::before { background: var(--tx-2); }
+.rk-rank {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--tx-3);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+.rk-body { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.rk-body h4 {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+  line-height: 1.3;
+}
+.rk-why {
+  font-size: 11.5px;
+  color: var(--tx-2);
+  line-height: 1.55;
+}
+.rk-mit, .rk-owner {
+  font-size: 11px;
+  color: var(--tx-1);
+  line-height: 1.5;
+  padding-top: 10px;
+  border-top: 1px solid var(--bd-faint);
+}
+.rk-mit-cap, .rk-owner-cap {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ac);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.rk-owner { margin-top: auto; }
+.rk-owner-cap { color: var(--tx-3); }
+
+@media (max-width: 1300px) {
+  .rk-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1100px) {
+  .rm-block { padding: 32px 20px 50px; }
+  .rm-card { width: 180px; }
+  .dec-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 0; }
+  .dec-head-row { display: none; }
+  .dec-c-num { font-size: 11px; color: var(--ac); }
+}
+@media (max-width: 700px) {
+  .rk-grid { grid-template-columns: 1fr; }
+  .rm-block { display: none; }
+}
+</style>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="ft-grid">
+      <div class="ft-brand-block">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span class="brand-name">ZUNO OS</span>
+        </div>
+        <p class="ft-tagline">The bridge that already exists. Operationalized.</p>
+        <div class="ft-meta">
+          <div>v1.0 · Working brief</div>
+          <div>Internal · Pre-whitepaper</div>
+        </div>
+      </div>
+
+      <div class="ft-col">
+        <div class="ft-cap">Operational footprint</div>
+        <ul>
+          <li>1,682 corridors · live</li>
+          <li>$6B annualized · 125 countries</li>
+          <li>5 EM jurisdictions · licensed</li>
+          <li>14 crypto LPs · UAE alone</li>
+          <li>50+ banking partners · integrated</li>
+        </ul>
+      </div>
+
+      <div class="ft-col">
+        <div class="ft-cap">Source documents</div>
+        <ul>
+          <li>Zuno OS Strategy Memo · 27pp</li>
+          <li>Zuno OS Working Brief for JD · 9pp</li>
+          <li>Bridge Thesis Research Report · 26pp</li>
+          <li>Project Tokenize Deck · 27 slides</li>
+          <li>Global Money-Movement Topology v2</li>
+          <li>Roadmap 1–6 months · 3 sheets</li>
+        </ul>
+      </div>
+
+      <div class="ft-col">
+        <div class="ft-cap">Key references</div>
+        <ul>
+          <li>BlackRock BUIDL · $2B AUM</li>
+          <li>Franklin BENJI · ~$700M</li>
+          <li>Plume mainnet · $150M assets</li>
+          <li>RWA on chain · ~$24B / 602K holders</li>
+          <li>Stablecoin float · $321B (Apr 2026)</li>
+          <li>EM infra gap · $1.5T / yr</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ft-bottom">
+      <div class="ft-bot-l">
+        Synthetic estimates (EST) tagged at point of use. Methodology stated in §6 and Appendix of Bridge Thesis Research.
+      </div>
+      <div class="ft-bot-r">
+        <span>Fasset · Strategy</span>
+        <span class="dot-sep">·</span>
+        <span>May 2026</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+.footer {
+  border-top: 1px solid var(--bd-soft);
+  background: var(--bg-1);
+  padding: 56px 0 32px;
+  margin-top: 32px;
+}
+.ft-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+.ft-brand-block .brand { margin-bottom: 16px; }
+.ft-tagline {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+  line-height: 1.4;
+  margin-bottom: 20px;
+  max-width: 280px;
+}
+.ft-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+}
+.ft-col {}
+.ft-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ac);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.ft-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ft-col li {
+  font-size: 12px;
+  color: var(--tx-2);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease;
+}
+.ft-col li:hover { color: var(--tx-1); }
+
+.ft-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 28px;
+  border-top: 1px solid var(--bd-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx-3);
+}
+.ft-bot-r { display: flex; gap: 8px; }
+.dot-sep { color: var(--tx-4); }
+
+@media (max-width: 900px) {
+  .ft-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+@media (max-width: 600px) {
+  .ft-grid { grid-template-columns: 1fr; }
+  .ft-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+</style>
+
+<script>
+/* ============================================================
+   ZUNO OS DASHBOARD — INTERACTIVITY
+   ============================================================ */
+
+/* Embedded map dataset — distilled from Fasset Global Money-Movement Topology v2 */
+const COUNTRIES = [
+  // Fasset live + hubs
+  { id: "AE", name: "UAE", coords: [54.37, 24.46], status: "live", hub: true, license: "VARA", currency: "AED" },
+  { id: "BH", name: "Bahrain", coords: [50.55, 26.07], status: "live", license: "CBB Cat 3", currency: "BHD" },
+  { id: "ID", name: "Indonesia", coords: [113, -2.5], status: "live", hub: true, license: "OJK", currency: "IDR" },
+  { id: "TR", name: "Turkey", coords: [35.24, 39], status: "progress", license: "CMB Q2 2026", currency: "TRY" },
+  { id: "MY", name: "Malaysia (Labuan)", coords: [115.24, 5.28], status: "live", license: "LFSA", currency: "MYR" },
+  { id: "PK", name: "Pakistan", coords: [69.35, 30.38], status: "progress", license: "PVARA Q3 2026", currency: "PKR" },
+  { id: "VG", name: "BVI", coords: [-64.62, 18.42], status: "live", license: "BVI entity", currency: "USD" },
+  { id: "GE", name: "Georgia", coords: [43.36, 42.32], status: "live", license: "Entity-only", currency: "GEL" },
+  { id: "BD", name: "Bangladesh", coords: [90.36, 23.68], status: "duenet", currency: "BDT" },
+  { id: "OM", name: "Oman", coords: [55.92, 21.51], status: "pipeline", currency: "OMR" },
+  { id: "KZ", name: "Kazakhstan", coords: [66.92, 48.02], status: "pipeline", currency: "KZT" },
+  // due.network reach
+  { id: "IN", name: "India", coords: [78.96, 20.59], status: "duenet", currency: "INR" },
+  { id: "PH", name: "Philippines", coords: [121.77, 12.88], status: "duenet", currency: "PHP" },
+  { id: "BR", name: "Brazil", coords: [-51.93, -14.24], status: "duenet", currency: "BRL" },
+  { id: "MX", name: "Mexico", coords: [-102.55, 23.63], status: "duenet", currency: "MXN" },
+  { id: "CO", name: "Colombia", coords: [-74.30, 4.57], status: "duenet", currency: "COP" },
+  { id: "NG", name: "Nigeria", coords: [8.68, 9.08], status: "duenet", currency: "NGN" },
+  { id: "KE", name: "Kenya", coords: [37.91, -0.02], status: "duenet", currency: "KES" },
+  { id: "GH", name: "Ghana", coords: [-1.02, 7.95], status: "duenet", currency: "GHS" },
+  { id: "ZA", name: "South Africa", coords: [22.94, -30.56], status: "duenet", currency: "ZAR" },
+  { id: "TZ", name: "Tanzania", coords: [34.89, -6.37], status: "duenet", currency: "TZS" },
+  { id: "EG", name: "Egypt", coords: [30.80, 26.82], status: "duenet", currency: "EGP" },
+  // Developed
+  { id: "GB", name: "UK", coords: [-3.43, 55.38], status: "duenet", currency: "GBP" },
+  { id: "DE", name: "Germany", coords: [10.45, 51.17], status: "duenet", currency: "EUR" },
+  { id: "LT", name: "Lithuania", coords: [23.88, 55.17], status: "live", currency: "EUR" },
+  { id: "FR", name: "France", coords: [2.21, 46.23], status: "duenet", currency: "EUR" },
+  { id: "ES", name: "Spain", coords: [-3.75, 40.46], status: "duenet", currency: "EUR" },
+  { id: "IT", name: "Italy", coords: [12.57, 41.87], status: "duenet", currency: "EUR" },
+  { id: "PT", name: "Portugal", coords: [-8.22, 39.40], status: "duenet", currency: "EUR" },
+  { id: "PL", name: "Poland", coords: [19.15, 51.92], status: "duenet", currency: "PLN" },
+  { id: "CH", name: "Switzerland", coords: [8.23, 46.82], status: "duenet", currency: "CHF" },
+  { id: "US", name: "United States", coords: [-95.71, 37.09], status: "duenet", currency: "USD" },
+  { id: "CA", name: "Canada", coords: [-106.35, 56.13], status: "duenet", currency: "CAD" },
+  { id: "JP", name: "Japan", coords: [138.25, 36.20], status: "duenet", currency: "JPY" },
+  { id: "KR", name: "South Korea", coords: [127.77, 35.91], status: "duenet", currency: "KRW" },
+  { id: "CN", name: "China", coords: [104.20, 35.86], status: "duenet", currency: "CNY" },
+  { id: "SG", name: "Singapore", coords: [103.82, 1.35], status: "duenet", currency: "SGD" },
+  { id: "HK", name: "Hong Kong", coords: [114.17, 22.32], status: "duenet", currency: "HKD" },
+  { id: "AU", name: "Australia", coords: [133.78, -25.27], status: "duenet", currency: "AUD" },
+  { id: "AR", name: "Argentina", coords: [-63.62, -38.42], status: "duenet", currency: "ARS" },
+  { id: "CL", name: "Chile", coords: [-71.54, -35.68], status: "duenet", currency: "CLP" },
+  { id: "PE", name: "Peru", coords: [-75.02, -9.19], status: "duenet", currency: "PEN" },
+  { id: "VN", name: "Vietnam", coords: [108.28, 14.06], status: "duenet", currency: "VND" },
+  { id: "TH", name: "Thailand", coords: [100.99, 15.87], status: "duenet", currency: "THB" },
+  { id: "SA", name: "Saudi Arabia", coords: [45.08, 23.89], status: "pipeline", currency: "SAR" },
+  { id: "QA", name: "Qatar", coords: [51.18, 25.35], status: "pipeline", currency: "QAR" },
+  { id: "MA", name: "Morocco", coords: [-7.09, 31.79], status: "pipeline", currency: "MAD" },
+  { id: "UA", name: "Ukraine", coords: [31.16, 48.38], status: "pipeline", currency: "UAH" },
+  { id: "RU", name: "Russia", coords: [105.32, 61.52], status: "blocked", currency: "RUB" }
+];
+
+/* Corridors — distilled set demonstrating the topology */
+const CORRIDORS = [
+  // UAE hub spokes (Fasset)
+  { from: "AE", to: "BH", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "ID", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "TR", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "MY", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "VG", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "GE", status: "live", powered: ["fasset"] },
+  { from: "AE", to: "LT", status: "live", powered: ["fasset","duenet"] },
+  { from: "AE", to: "PK", status: "live", powered: ["fasset","duenet","p2p"] },
+  { from: "AE", to: "BD", status: "live", powered: ["fasset","p2p"] },
+  // UAE hub spokes (due.network)
+  { from: "AE", to: "IN", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "PH", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "BR", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "MX", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "NG", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "KE", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "GH", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "DE", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "GB", status: "partial", powered: ["duenet"] },
+  { from: "AE", to: "SG", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "JP", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "HK", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "AU", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "ZA", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "EG", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "TZ", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "CO", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "AR", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "FR", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "ES", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "IT", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "CH", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "PL", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "CA", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "US", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "CN", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "VN", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "TH", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "KR", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "PT", status: "live", powered: ["duenet"] },
+  { from: "AE", to: "MA", status: "pipeline", powered: ["duenet"] },
+  { from: "AE", to: "SA", status: "pipeline", powered: ["fasset"] },
+  { from: "AE", to: "QA", status: "pipeline", powered: ["fasset"] },
+  // Indonesia hub spokes
+  { from: "ID", to: "MY", status: "live", powered: ["fasset"] },
+  { from: "ID", to: "SG", status: "live", powered: ["fasset"] },
+  { from: "ID", to: "TH", status: "live", powered: ["duenet"] },
+  { from: "ID", to: "PH", status: "live", powered: ["duenet"] },
+  // Cross-region
+  { from: "BH", to: "ID", status: "live", powered: ["fasset"] },
+  { from: "BH", to: "PK", status: "partial", powered: ["fasset"] },
+  { from: "PK", to: "IN", status: "pipeline", powered: ["p2p"] },
+  { from: "BD", to: "IN", status: "pipeline", powered: ["p2p"] },
+  { from: "TR", to: "DE", status: "live", powered: ["duenet"] },
+  { from: "PH", to: "JP", status: "live", powered: ["duenet"] },
+  { from: "VN", to: "KR", status: "live", powered: ["duenet"] },
+  // Pipeline
+  { from: "OM", to: "AE", status: "pipeline", powered: ["fasset"] },
+  { from: "KZ", to: "AE", status: "pipeline", powered: ["fasset"] },
+  { from: "UA", to: "DE", status: "pipeline", powered: ["duenet"] }
+];
+
+/* Equirectangular projection for a 1000x500 viewBox */
+const projX = (lon) => (lon + 180) * (1000 / 360);
+const projY = (lat) => (90 - lat) * (500 / 180);
+
+/* Status → color map */
+const STATUS_COLORS = {
+  live:     { stroke: "var(--ac)",   fill: "var(--ac)",   gradId: "lineGrad",       label: "Live · Fasset" },
+  duenet:   { stroke: "var(--info)", fill: "var(--info)", gradId: "lineGradInfo",   label: "due.network" },
+  partial:  { stroke: "var(--ac-2)", fill: "var(--ac-2)", gradId: "lineGradAmber",  label: "Partial" },
+  progress: { stroke: "var(--ac-2)", fill: "var(--ac-2)", gradId: "lineGradAmber",  label: "Progress" },
+  pipeline: { stroke: "var(--tx-3)", fill: "var(--tx-3)", gradId: "lineGradAmber",  label: "Pipeline" },
+  blocked:  { stroke: "var(--neg)",  fill: "var(--neg)",  gradId: "lineGradAmber",  label: "Blocked" }
+};
+
+/* ---------- MAP RENDER ---------- */
+function renderMap() {
+  const corridorsG = document.getElementById('corridors');
+  const nodesG = document.getElementById('nodes');
+  if (!corridorsG || !nodesG) return;
+  const tooltip = document.getElementById('mapTooltip');
+  const cursor = document.getElementById('mapCursor');
+
+  // Index countries
+  const cIndex = {};
+  COUNTRIES.forEach(c => cIndex[c.id] = c);
+
+  // Render corridors as curved paths
+  const corridorEls = [];
+  CORRIDORS.forEach((cor, i) => {
+    const a = cIndex[cor.from], b = cIndex[cor.to];
+    if (!a || !b) return;
+    const ax = projX(a.coords[0]), ay = projY(a.coords[1]);
+    const bx = projX(b.coords[0]), by = projY(b.coords[1]);
+    // control point — perpendicular offset for curve
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const dx = bx - ax, dy = by - ay;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const offset = Math.min(dist * 0.18, 50);
+    const cx = mx - dy / dist * offset;
+    const cy = my + dx / dist * offset;
+    const d = `M ${ax} ${ay} Q ${cx} ${cy} ${bx} ${by}`;
+
+    // Determine primary status / color
+    const isFasset = cor.powered && cor.powered.includes("fasset");
+    const isDuenet = cor.powered && cor.powered.includes("duenet");
+    const colorKey = cor.status === "pipeline" ? "pipeline"
+                   : cor.status === "partial" ? "partial"
+                   : isFasset ? "live"
+                   : isDuenet ? "duenet"
+                   : "live";
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", `url(#${STATUS_COLORS[colorKey].gradId})`);
+    path.setAttribute("stroke-width", isFasset ? "0.9" : "0.6");
+    path.setAttribute("opacity", cor.status === "pipeline" ? "0.4" : "0.7");
+    path.setAttribute("class", `corridor cor-${colorKey} cor-from-${cor.from} cor-to-${cor.to}`);
+    path.setAttribute("data-from", cor.from);
+    path.setAttribute("data-to", cor.to);
+    path.setAttribute("data-status", cor.status);
+    path.setAttribute("data-powered", (cor.powered || []).join(","));
+    // animation — dash pulse for live corridors
+    if (cor.status === "live" && (i % 4 === 0)) {
+      path.setAttribute("stroke-dasharray", "2 4");
+      path.style.animation = `dashflow ${4 + (i % 5)}s linear infinite`;
+    }
+    corridorsG.appendChild(path);
+    corridorEls.push({ path, cor });
+  });
+
+  // Render nodes
+  COUNTRIES.forEach(c => {
+    const x = projX(c.coords[0]);
+    const y = projY(c.coords[1]);
+    const colorKey = c.status === "live" ? "live"
+                   : c.status === "progress" ? "progress"
+                   : c.status === "duenet" ? "duenet"
+                   : c.status === "pipeline" ? "pipeline"
+                   : c.status === "blocked" ? "blocked"
+                   : "pipeline";
+    const isHub = c.hub === true;
+    const isFasset = ["live", "progress"].includes(c.status);
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", `node node-${colorKey} ${isHub ? "node-hub" : ""}`);
+    g.setAttribute("data-id", c.id);
+    g.style.cursor = "pointer";
+
+    // hub glow ring
+    if (isHub) {
+      const glow = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      glow.setAttribute("cx", x); glow.setAttribute("cy", y);
+      glow.setAttribute("r", 8);
+      glow.setAttribute("fill", "url(#hubGlow)");
+      glow.setAttribute("opacity", "0.6");
+      g.appendChild(glow);
+      const glowAnim = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      glowAnim.setAttribute("cx", x); glowAnim.setAttribute("cy", y);
+      glowAnim.setAttribute("r", 5);
+      glowAnim.setAttribute("fill", "none");
+      glowAnim.setAttribute("stroke", "var(--ac)");
+      glowAnim.setAttribute("stroke-width", "0.8");
+      glowAnim.setAttribute("opacity", "0.6");
+      glowAnim.innerHTML = `<animate attributeName="r" from="3" to="14" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.7" to="0" dur="3s" repeatCount="indefinite"/>`;
+      g.appendChild(glowAnim);
+    }
+
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+    dot.setAttribute("r", isHub ? 3.2 : isFasset ? 2.2 : 1.6);
+    dot.setAttribute("fill", STATUS_COLORS[colorKey].fill);
+    dot.setAttribute("stroke", "var(--bg-0)");
+    dot.setAttribute("stroke-width", "0.5");
+    g.appendChild(dot);
+
+    // Label for hubs and major Fasset countries
+    if (isHub || c.id === "PK" || c.id === "BH" || c.id === "TR" || c.id === "MY" || c.id === "BD") {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", x + 5);
+      label.setAttribute("y", y - 4);
+      label.setAttribute("fill", "var(--tx-1)");
+      label.setAttribute("font-family", "JetBrains Mono, monospace");
+      label.setAttribute("font-size", isHub ? "8" : "6.5");
+      label.setAttribute("font-weight", isHub ? "600" : "500");
+      label.setAttribute("letter-spacing", "0.05em");
+      label.textContent = c.id;
+      g.appendChild(label);
+    }
+
+    // tooltip handlers
+    g.addEventListener('mouseenter', (e) => {
+      // count corridors involving this country
+      const inboundOutbound = CORRIDORS.filter(cr => cr.from === c.id || cr.to === c.id);
+      const liveCount = inboundOutbound.filter(cr => cr.status === "live").length;
+      const totalCount = inboundOutbound.length;
+      tooltip.innerHTML = `
+        <div class="tt-id">${c.id} · ${c.name}</div>
+        <div class="tt-status tt-status-${colorKey}">${STATUS_COLORS[colorKey].label}</div>
+        ${c.license ? `<div class="tt-row"><span>License</span><strong>${c.license}</strong></div>` : ''}
+        <div class="tt-row"><span>Currency</span><strong>${c.currency || '—'}</strong></div>
+        <div class="tt-row"><span>Corridors</span><strong>${liveCount} live · ${totalCount} total</strong></div>
+      `;
+      tooltip.classList.add('is-visible');
+      // dim other corridors, highlight related
+      corridorEls.forEach(({path, cor}) => {
+        if (cor.from === c.id || cor.to === c.id) {
+          path.style.opacity = "1";
+          path.setAttribute("stroke-width", "1.4");
+        } else {
+          path.style.opacity = "0.15";
+        }
+      });
+    });
+    g.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('is-visible');
+      corridorEls.forEach(({path, cor}) => {
+        path.style.opacity = cor.status === "pipeline" ? "0.4" : "0.7";
+        path.setAttribute("stroke-width", (cor.powered || []).includes("fasset") ? "0.9" : "0.6");
+      });
+    });
+    nodesG.appendChild(g);
+  });
+
+  // Map cursor coordinate readout
+  const svg = document.getElementById('worldMap');
+  if (svg && cursor) {
+    svg.addEventListener('mousemove', (e) => {
+      const rect = svg.getBoundingClientRect();
+      const xPct = (e.clientX - rect.left) / rect.width;
+      const yPct = (e.clientY - rect.top) / rect.height;
+      const lon = (xPct * 360) - 180;
+      const lat = 90 - (yPct * 180);
+      cursor.textContent = `LON ${lon.toFixed(1)}° · LAT ${lat.toFixed(1)}°`;
+
+      // Position tooltip relative to map container
+      const tooltipEl = document.getElementById('mapTooltip');
+      if (tooltipEl && tooltipEl.classList.contains('is-visible')) {
+        const containerRect = svg.parentElement.getBoundingClientRect();
+        tooltipEl.style.left = `${e.clientX - containerRect.left + 14}px`;
+        tooltipEl.style.top = `${e.clientY - containerRect.top + 14}px`;
+      }
+    });
+    svg.addEventListener('mouseleave', () => {
+      if (cursor) cursor.textContent = '';
+    });
+  }
+
+  // Filter tabs
+  document.querySelectorAll('.map-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.map-filter').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const filter = btn.dataset.filter;
+      corridorEls.forEach(({path, cor}) => {
+        let show = true;
+        if (filter === 'fasset')   show = (cor.powered || []).includes('fasset');
+        else if (filter === 'duenet')  show = (cor.powered || []).includes('duenet') && !((cor.powered || []).includes('fasset'));
+        else if (filter === 'hybrid')  show = (cor.powered || []).length >= 2;
+        else if (filter === 'pipeline')show = cor.status === 'pipeline' || cor.status === 'partial';
+        path.style.display = show ? '' : 'none';
+      });
+    });
+  });
+}
+
+/* ---------- ECONOMICS SCENARIO TOGGLE ---------- */
+function setupScenarioToggle() {
+  const buttons = document.querySelectorAll('.sc-btn');
+  const eaBody = document.getElementById('eaBody');
+  const ehBar = document.getElementById('ehBar');
+
+  const ASSUMPTIONS = {
+    bear: "Pilot only. No follow-on. PVARA approval slips into 2027. VEON Group sponsorship doesn't materialize beyond Jazz. Capital event delayed.",
+    base: "Pilot succeeds. 4 follow-on telco / towerco issuances over 36 months across UAE, ID, PK, BD. Foundation governance operational by M24.",
+    bull: "Pilot is reference deal. 8 issuances across 4 jurisdictions. VEON Group cross-sells to Beeline/Banglalink. 1 non-telco anchor (utility or real estate)."
+  };
+  const BAR_PCT = { bear: 5, base: 27.5, bull: 100 };
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-selected', 'false'); });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+      const scenario = btn.dataset.scenario;
+
+      // Fade-update assumption
+      if (eaBody) {
+        eaBody.classList.add('fade-out');
+        setTimeout(() => {
+          eaBody.textContent = ASSUMPTIONS[scenario];
+          eaBody.classList.remove('fade-out');
+        }, 220);
+      }
+
+      // Update line numbers with flash
+      document.querySelectorAll('.el-row').forEach(row => {
+        const numEl = row.querySelector('.el-num');
+        if (!numEl) return;
+        const newVal = numEl.dataset[scenario];
+        row.classList.add('is-flashing');
+        setTimeout(() => {
+          numEl.textContent = newVal;
+          setTimeout(() => row.classList.remove('is-flashing'), 200);
+        }, 100);
+      });
+
+      // Update headline
+      const ehVal = document.querySelector('.eh-val');
+      if (ehVal) ehVal.textContent = ehVal.dataset[scenario];
+      const ecVal = document.querySelector('.ec-val');
+      if (ecVal) ecVal.textContent = ecVal.dataset[scenario];
+
+      // Update progress bar
+      if (ehBar) ehBar.style.width = BAR_PCT[scenario] + '%';
+    });
+  });
+}
+
+/* ---------- COUNTER ANIMATIONS ---------- */
+function animateCounter(el, target, duration = 1400) {
+  const isPct = String(target).includes('%');
+  const isPlus = String(target).includes('+');
+  const isDollar = String(target).includes('$');
+  const isM = String(target).toUpperCase().includes('M') && !String(target).includes('MIN');
+  const isB = String(target).toUpperCase().includes('B') && !String(target).toLowerCase().includes('bn');
+  const cleanTarget = parseFloat(String(target).replace(/[^0-9.]/g, ''));
+  if (isNaN(cleanTarget)) { el.textContent = target; return; }
+
+  const start = 0;
+  const startTime = performance.now();
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const value = start + (cleanTarget - start) * eased;
+    let formatted;
+    if (cleanTarget >= 1000) {
+      formatted = Math.round(value).toLocaleString();
+    } else if (Number.isInteger(cleanTarget)) {
+      formatted = Math.round(value).toString();
+    } else {
+      formatted = value.toFixed(1);
+    }
+    let prefix = '', suffix = '';
+    if (isDollar) prefix = '$';
+    if (isPct) suffix = '%';
+    if (isPlus && progress === 1) suffix += '+';
+    el.textContent = prefix + formatted + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target; // ensure final display matches original formatting
+  }
+  requestAnimationFrame(step);
+}
+
+/* IntersectionObserver — trigger counter animations on visible ops cards */
+function setupOpsCardAnimations() {
+  const cards = document.querySelectorAll('.ops-card');
+  if (!cards.length) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
+        entry.target.classList.add('animated', 'in-view');
+        const numEl = entry.target.querySelector('.ops-num');
+        if (numEl && numEl.dataset.target) {
+          animateCounter(numEl, numEl.dataset.target);
+        }
+      }
+    });
+  }, { threshold: 0.4, rootMargin: '0px 0px -10% 0px' });
+  cards.forEach(card => observer.observe(card));
+}
+
+/* Smooth scroll for nav links */
+function setupSmoothScroll() {
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href === '#' || href.length < 2) return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        const offset = 70;
+        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+}
+
+/* Section observer — for nav highlighting */
+function setupSectionObserver() {
+  const sections = document.querySelectorAll('section.section, section#hero');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => {
+          link.classList.toggle('is-active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -40% 0px' });
+  sections.forEach(s => observer.observe(s));
+}
+
+/* Init */
+document.addEventListener('DOMContentLoaded', () => {
+  renderMap();
+  setupScenarioToggle();
+  setupOpsCardAnimations();
+  setupSmoothScroll();
+  setupSectionObserver();
+});
+
+/* Inject corridor dash-flow animation */
+const styleEl = document.createElement('style');
+styleEl.textContent = `
+  @keyframes dashflow {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -24; }
+  }
+  .nav-link.is-active { color: var(--ac) !important; }
+  .nav-link.is-active .nav-num { color: var(--ac) !important; }
+  #mapTooltip {
+    position: absolute;
+    background: rgba(12, 14, 17, 0.95);
+    border: 1px solid var(--bd);
+    backdrop-filter: blur(8px);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    color: var(--tx-1);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 10;
+    min-width: 180px;
+    max-width: 240px;
+  }
+  #mapTooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .tt-id {
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tx-1);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .tt-status {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .tt-status-live { background: rgba(212,255,60,0.15); color: var(--ac); }
+  .tt-status-duenet { background: rgba(92,194,255,0.15); color: var(--info); }
+  .tt-status-progress { background: rgba(255,184,77,0.15); color: var(--ac-2); }
+  .tt-status-pipeline { background: var(--bg-3); color: var(--tx-2); }
+  .tt-status-blocked { background: rgba(255,92,92,0.15); color: var(--neg); }
+  .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 4px 0;
+    font-size: 10.5px;
+    border-top: 1px solid var(--bd-faint);
+  }
+  .tt-row:first-of-type { border-top: none; padding-top: 0; }
+  .tt-row span { color: var(--tx-3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 9px; }
+  .tt-row strong { color: var(--tx-1); font-weight: 500; }
+`;
+document.head.appendChild(styleEl);
+</script>
+
+</body>
+</html>
